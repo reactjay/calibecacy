@@ -1869,19 +1869,21 @@ body {
     
     .dossier-window {
         flex-direction: column;
+        overflow: visible;
     }
     
     .dossier-nav {
         width: 100%;
         border-right: none;
         border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-        padding: 15px 20px;
+        padding: 15px 15px 5px;
     }
     
     .dossier-nav ul {
         flex-direction: row;
         overflow-x: auto;
         padding-bottom: 10px;
+        gap: 5px;
     }
     
     .nav-item {
@@ -1894,11 +1896,33 @@ body {
     }
     
     .dossier-content {
-        height: 600px;
+        height: auto;
+        overflow: visible;
     }
     
     .dossier-section {
-        padding: 20px;
+        position: relative;
+        height: auto;
+        width: 100%;
+        top: auto;
+        left: auto;
+        transform: none;
+        opacity: 0;
+        display: none;
+        padding: 25px 15px;
+        transition: none; /* Disable transform transitions on mobile */
+    }
+    
+    .dossier-section.active {
+        display: flex;
+        opacity: 1;
+        transform: none;
+    }
+
+    .section-scroll {
+        overflow-y: visible;
+        height: auto;
+        padding-right: 0;
     }
     
     .evidence-grid,
@@ -1917,9 +1941,17 @@ body {
     }
     
     .stamp-landing-zone {
+        position: absolute;
         top: auto;
-        bottom: 100px;
-        right: 10%;
+        bottom: 90px;
+        right: 15px;
+        width: 100px;
+        height: 100px;
+    }
+    
+    .applied-stamp {
+        width: 90px;
+        height: 90px;
     }
 
     .config-grid {
@@ -1931,6 +1963,7 @@ body {
         flex-direction: column;
         align-items: center;
         gap: 10px;
+        width: 100%;
     }
 
     .final-actions-row .btn,
@@ -1941,5 +1974,25 @@ body {
 
     .polygraph-body {
         grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .affidavit-container {
+        padding: 30px 15px;
+    }
+
+    .subject-highlight {
+        font-size: 20px;
+        word-break: break-word;
+    }
+
+    .affidavit-signatures {
+        flex-direction: column;
+        gap: 20px;
+        align-items: center;
+    }
+
+    .signature-block {
+        width: 100%;
     }
 }
