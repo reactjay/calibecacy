@@ -199,6 +199,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // Setup Chapter V Appeals modal
     setupAppealsProcess();
 
+    // Setup Chapter V Print certificate
+    setupPrintAction();
+
     // Toggle mute switch
     const btnToggleAudio = document.getElementById('btn-toggle-audio');
     if (btnToggleAudio) {
@@ -396,9 +399,10 @@ document.addEventListener('DOMContentLoaded', () => {
             item.classList.remove('disabled');
         });
 
-        // Enable Stamp & Appeal Button states
+        // Enable Stamp, Appeal, and Print Button states
         document.getElementById('btn-stamp-action').removeAttribute('disabled');
         document.getElementById('btn-appeal-action').removeAttribute('disabled');
+        document.getElementById('btn-print-action').removeAttribute('disabled');
         document.getElementById('investigator-signature-display').textContent = investigatorName;
     }
 
@@ -409,11 +413,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const paramPrimary = urlParams.get('primary');
         const paramHigher = urlParams.get('higher');
 
-        if (paramSubject || paramPrimary || paramHigher) {
+        if (window.location.search) {
             isInvestigatorMode = true;
             subjectName = paramSubject || 'Japheth "JayOnChain" Adamu';
-            primarySchool = paramPrimary || 'Hekan Women School';
-            higherSchool = paramHigher || 'Kaduna Polytechnic';
+            primarySchool = paramPrimary !== null ? paramPrimary : '';
+            higherSchool = paramHigher !== null ? paramHigher : '';
 
             // Extract short subject name
             const quoteMatch = subjectName.match(/["']([^"']+)["']/);
@@ -444,28 +448,73 @@ document.addEventListener('DOMContentLoaded', () => {
     // Update variables dynamically in document placeholders
     function updatePlaceholders() {
         document.querySelectorAll('.subject-placeholder').forEach(el => {
-            el.textContent = subjectName;
+            el.textContent = subjectName || '[No Subject]';
         });
         document.querySelectorAll('.subject-short-placeholder').forEach(el => {
-            el.textContent = subjectShort;
+            el.textContent = subjectShort || 'Subject';
         });
         document.querySelectorAll('.primary-school-placeholder').forEach(el => {
-            el.textContent = primarySchool;
+            el.textContent = primarySchool || '[N/A]';
         });
         document.querySelectorAll('.higher-school-placeholder').forEach(el => {
-            el.textContent = higherSchool;
+            el.textContent = higherSchool || '[N/A]';
         });
+
+        applyDynamicVisibility();
+    }
+
+    // Apply visibility overrides based on empty institutions
+    function applyDynamicVisibility() {
+        const primaryReport = document.getElementById('primary-report-card');
+        const primaryHeaders = document.querySelectorAll('#sec-chapter1 .academic-record-header');
+        if (!primarySchool) {
+            if (primaryReport) primaryReport.classList.add('hidden');
+            primaryHeaders.forEach(el => el.classList.add('hidden'));
+        } else {
+            if (primaryReport) primaryReport.classList.remove('hidden');
+            primaryHeaders.forEach(el => el.classList.remove('hidden'));
+        }
+
+        const higherReport = document.getElementById('higher-report-card');
+        const higherHeaders = document.querySelectorAll('#sec-chapter3 .academic-record-header');
+        if (!higherSchool) {
+            if (higherReport) higherReport.classList.add('hidden');
+            higherHeaders.forEach(el => el.classList.add('hidden'));
+        } else {
+            if (higherReport) higherReport.classList.remove('hidden');
+            higherHeaders.forEach(el => el.classList.remove('hidden'));
+        }
+
+        updateAffidavitText();
+    }
+
+    // Update Affidavit text dynamically based on which schools are present
+    function updateAffidavitText() {
+        const textEl = document.getElementById('affidavit-declaration-text');
+        if (!textEl) return;
+
+        let text = 'Having analyzed ';
+        if (primarySchool && higherSchool) {
+            text += `all primary school data from <strong class="gold-text">${primarySchool}</strong>, secondary school behavioral logs, and <strong class="gold-text">${higherSchool}</strong> records`;
+        } else if (primarySchool) {
+            text += `all primary school data from <strong class="gold-text">${primarySchool}</strong> and secondary school behavioral logs`;
+        } else if (higherSchool) {
+            text += `all secondary school behavioral logs and <strong class="gold-text">${higherSchool}</strong> records`;
+        } else {
+            text += `all secondary school behavioral logs`;
+        }
+        text += ', the Bureau hereby verifies that:';
+        textEl.innerHTML = text;
     }
 
     // Generate Shareable Link with Search Query Params
     function generateShareLink() {
-        // Construct the URL based on current page address
         const baseUrl = window.location.origin + window.location.pathname;
-        const queryParams = new URLSearchParams({
-            subject: subjectName,
-            primary: primarySchool,
-            higher: higherSchool
-        });
+        const queryParams = new URLSearchParams();
+        if (subjectName) queryParams.set('subject', subjectName);
+        if (primarySchool) queryParams.set('primary', primarySchool);
+        if (higherSchool) queryParams.set('higher', higherSchool);
+        
         const shareUrl = `${baseUrl}?${queryParams.toString()}`;
         
         const shareInput = document.getElementById('share-link-input');
@@ -1002,5 +1051,15 @@ document.addEventListener('DOMContentLoaded', () => {
             const url = `https://wa.me/?text=${encodeURIComponent(whatsappMsg)}`;
             window.open(url, '_blank');
         });
+    }
+
+    // Setup Print Certificate Button Action
+    function setupPrintAction() {
+        const btnPrint = document.getElementById('btn-print-action');
+        if (btnPrint) {
+            btnPrint.addEventListener('click', () => {
+                window.print();
+            });
+        }
     }
 });

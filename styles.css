@@ -1996,3 +1996,108 @@ body {
         width: 100%;
     }
 }
+
+/* Print layout optimizations */
+@media print {
+    body {
+        background: #fff !important;
+        color: #111827 !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+    
+    /* Hide non-affidavit containers during printing */
+    #particles-canvas,
+    .dossier-header,
+    .dossier-nav,
+    .dossier-section:not(#sec-verdict),
+    .chapter-header,
+    .action-panel,
+    .navigation-footer {
+        display: none !important;
+    }
+    
+    .app-container {
+        border: none !important;
+        box-shadow: none !important;
+        background: transparent !important;
+        backdrop-filter: none !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+    }
+    
+    .dossier-window,
+    .dossier-content {
+        display: block !important;
+        overflow: visible !important;
+        height: auto !important;
+    }
+    
+    #sec-verdict {
+        position: relative !important;
+        display: block !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: all !important;
+        transform: none !important;
+        padding: 0 !important;
+        height: auto !important;
+    }
+
+    #sec-verdict .section-scroll {
+        overflow: visible !important;
+        height: auto !important;
+    }
+
+    .affidavit-container {
+        background: #fff !important;
+        color: #111827 !important;
+        border: 2px solid #b89851 !important; /* Elegant gold print border */
+        box-shadow: none !important;
+        padding: 40px !important;
+        width: 100% !important;
+        max-width: 650px !important;
+        margin: 0 auto !important;
+        page-break-inside: avoid !important;
+    }
+    
+    .affidavit-seal-watermark {
+        color: rgba(212, 175, 55, 0.05) !important;
+    }
+    
+    .affidavit-agency {
+        color: #b89851 !important;
+    }
+    
+    .affidavit-doc-title {
+        color: #4b5563 !important;
+    }
+    
+    .subject-highlight {
+        color: #111827 !important;
+        text-shadow: none !important;
+    }
+    
+    .gold-text {
+        color: #b89851 !important;
+    }
+    
+    .sig-line {
+        color: #111827 !important;
+        border-bottom-color: #9ca3af !important;
+    }
+    
+    .signature-text {
+        color: #1e3a8a !important; /* blue pen ink style for signatures */
+    }
+    
+    .applied-stamp path {
+        stroke: #dc2626 !important; /* clean solid red ink stamp */
+    }
+    
+    .applied-stamp text {
+        fill: #dc2626 !important;
+    }
+}
