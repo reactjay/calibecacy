@@ -16,6 +16,149 @@ document.addEventListener('DOMContentLoaded', () => {
     let primarySchool = 'Hekan Women School';
     let higherSchool = 'Kaduna Polytechnic';
 
+    // Synthetic Audio Synthesizer Class using Web Audio API
+    class SyntheticAudioPack {
+        constructor() {
+            this.ctx = null;
+            this.muted = false;
+        }
+
+        init() {
+            if (this.ctx) return;
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            this.ctx = new AudioCtx();
+        }
+
+        toggleMute() {
+            this.muted = !this.muted;
+            const btn = document.getElementById('btn-toggle-audio');
+            if (btn) {
+                if (this.muted) {
+                    btn.classList.add('muted');
+                } else {
+                    btn.classList.remove('muted');
+                }
+            }
+            return this.muted;
+        }
+
+        playClick() {
+            if (this.muted) return;
+            this.init();
+            if (this.ctx.state === 'suspended') this.ctx.resume();
+
+            // Synthesize click noise
+            const bufferSize = this.ctx.sampleRate * 0.01;
+            const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+
+            const noiseNode = this.ctx.createBufferSource();
+            noiseNode.buffer = buffer;
+
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'highpass';
+            filter.frequency.value = 1200;
+
+            const gain = this.ctx.createGain();
+            gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.006);
+
+            noiseNode.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.ctx.destination);
+
+            noiseNode.start();
+        }
+
+        playSlide() {
+            if (this.muted) return;
+            this.init();
+            if (this.ctx.state === 'suspended') this.ctx.resume();
+
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(250, this.ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(450, this.ctx.currentTime + 0.15);
+
+            gain.gain.setValueAtTime(0.001, this.ctx.currentTime);
+            gain.gain.linearRampToValueAtTime(0.06, this.ctx.currentTime + 0.04);
+            gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.15);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+
+            osc.start();
+            osc.stop(this.ctx.currentTime + 0.15);
+        }
+
+        playBeep(freq = 600, duration = 0.08) {
+            if (this.muted) return;
+            this.init();
+            if (this.ctx.state === 'suspended') this.ctx.resume();
+
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+
+            gain.gain.setValueAtTime(0.04, this.ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+
+            osc.start();
+            osc.stop(this.ctx.currentTime + duration);
+        }
+
+        playStamp() {
+            if (this.muted) return;
+            this.init();
+            if (this.ctx.state === 'suspended') this.ctx.resume();
+
+            // Low frequency thud
+            const osc = this.ctx.createOscillator();
+            const oscGain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(120, this.ctx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(30, this.ctx.currentTime + 0.25);
+            oscGain.gain.setValueAtTime(0.35, this.ctx.currentTime);
+            oscGain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.25);
+            osc.connect(oscGain);
+            oscGain.connect(this.ctx.destination);
+            osc.start();
+            osc.stop(this.ctx.currentTime + 0.25);
+
+            // Mid frequency paper clap noise
+            const bufferSize = this.ctx.sampleRate * 0.12;
+            const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+            const noise = this.ctx.createBufferSource();
+            noise.buffer = buffer;
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = 500;
+            const noiseGain = this.ctx.createGain();
+            noiseGain.gain.setValueAtTime(0.15, this.ctx.currentTime);
+            noiseGain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.1);
+            noise.connect(filter);
+            filter.connect(noiseGain);
+            noiseGain.connect(this.ctx.destination);
+            noise.start();
+        }
+    }
+
+    const audioPack = new SyntheticAudioPack();
+
     // Elements
     const investigatorInput = document.getElementById('investigator-input');
     const btnAuthorize = document.getElementById('btn-authorize');
@@ -46,6 +189,31 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Check for Investigator Mode parameters
     checkURLParams();
+
+    // Setup dynamic accordions
+    setupReportCardAccordions();
+
+    // Setup Chapter IV Polygraph Analyzer
+    setupPolygraphAnalyzer();
+
+    // Setup Chapter V Appeals modal
+    setupAppealsProcess();
+
+    // Toggle mute switch
+    const btnToggleAudio = document.getElementById('btn-toggle-audio');
+    if (btnToggleAudio) {
+        btnToggleAudio.addEventListener('click', () => {
+            audioPack.toggleMute();
+        });
+    }
+
+    // Capture global clicks to play synthesized typewriter clicks
+    document.body.addEventListener('click', (e) => {
+        const target = e.target;
+        if (target.closest('.btn, .sim-trigger, .sim-scenario-btn, .nav-item, .accordion-header, .btn-audio-icon')) {
+            audioPack.playClick();
+        }
+    });
 
     // 3. AUTHORIZATION ACTION
     btnAuthorize.addEventListener('click', authorizeInvestigator);
@@ -228,8 +396,9 @@ document.addEventListener('DOMContentLoaded', () => {
             item.classList.remove('disabled');
         });
 
-        // Enable Stamp Button state
+        // Enable Stamp & Appeal Button states
         document.getElementById('btn-stamp-action').removeAttribute('disabled');
+        document.getElementById('btn-appeal-action').removeAttribute('disabled');
         document.getElementById('investigator-signature-display').textContent = investigatorName;
     }
 
@@ -316,6 +485,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!isAuthorized && targetId !== 'cover') return;
         
         currentSectionId = targetId;
+
+        // Play page turn sound sweep
+        audioPack.playSlide();
 
         // Update Navigation selection state
         navItems.forEach(item => {
@@ -620,6 +792,9 @@ document.addEventListener('DOMContentLoaded', () => {
             
             stampTargetZone.appendChild(stampContainer);
 
+            // Play satisfying stamp impact sound
+            audioPack.playStamp();
+
             // Audio synthesis / visual impact shake
             triggerImpactShake();
         });
@@ -637,5 +812,195 @@ document.addEventListener('DOMContentLoaded', () => {
                 container.style.transform = 'scale(1)';
             }, 100);
         }, 100);
+    }
+
+    // Setup Accordions for Chapter I & III Report Cards
+    function setupReportCardAccordions() {
+        const accordions = document.querySelectorAll('.archive-report-card');
+        accordions.forEach(acc => {
+            const header = acc.querySelector('.accordion-header');
+            const content = acc.querySelector('.accordion-content');
+            header.addEventListener('click', () => {
+                const isOpen = acc.classList.toggle('open');
+                if (isOpen) {
+                    content.classList.remove('hidden');
+                } else {
+                    content.classList.add('hidden');
+                }
+            });
+        });
+    }
+
+    // Chapter IV Polygraph Analyzer
+    function setupPolygraphAnalyzer() {
+        const canvas = document.getElementById('polygraph-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const statusText = document.getElementById('poly-status-text');
+        const reportCard = document.getElementById('polygraph-report-card');
+        const reportText = document.getElementById('polygraph-report-text');
+        const buttons = document.querySelectorAll('.btn-poly-trigger');
+
+        let points = [];
+        let width = canvas.width = canvas.offsetWidth;
+        let height = canvas.height = canvas.offsetHeight;
+        let isScanning = false;
+        let angle = 0;
+
+        window.addEventListener('resize', () => {
+            if (!canvas.offsetWidth) return;
+            width = canvas.width = canvas.offsetWidth;
+            height = canvas.height = canvas.offsetHeight;
+        });
+
+        // Seed initial line points
+        for (let i = 0; i < 400; i++) {
+            points.push(height / 2);
+        }
+
+        // Draw loop
+        function draw() {
+            if (!canvas.offsetWidth) {
+                requestAnimationFrame(draw);
+                return;
+            }
+            
+            // Adjust dimensions dynamically if needed
+            if (canvas.width !== canvas.offsetWidth) {
+                width = canvas.width = canvas.offsetWidth;
+                height = canvas.height = canvas.offsetHeight;
+            }
+
+            ctx.fillStyle = '#020306';
+            ctx.fillRect(0, 0, width, height);
+
+            // Draw grid lines
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.02)';
+            ctx.lineWidth = 1;
+            for (let x = 0; x < width; x += 20) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, height);
+                ctx.stroke();
+            }
+            for (let y = 0; y < height; y += 20) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(width, y);
+                ctx.stroke();
+            }
+
+            // Calculate current heartbeat line point
+            let targetY = height / 2;
+            angle += isScanning ? 0.3 : 0.08;
+            
+            if (isScanning) {
+                // Erratic line drawing
+                targetY += Math.sin(angle * 3) * (Math.random() * 30 + 5);
+                if (Math.random() > 0.85) {
+                    targetY += (Math.random() * 45 - 22);
+                }
+            } else {
+                // Resting heartbeat wave (QRS pattern)
+                const cycle = angle % (Math.PI * 2);
+                if (cycle < 0.25) {
+                    targetY -= Math.sin(cycle * 4) * 22;
+                } else if (cycle >= 0.25 && cycle < 0.45) {
+                    targetY += Math.sin((cycle - 0.25) * 5) * 8;
+                } else if (cycle >= 0.8 && cycle < 1.1) {
+                    targetY -= Math.sin((cycle - 0.8) * (Math.PI / 0.3)) * 5;
+                }
+            }
+
+            // Shift points and add new target
+            points.shift();
+            points.push(targetY);
+
+            // Draw the biometric line
+            ctx.beginPath();
+            ctx.strokeStyle = isScanning ? '#c084fc' : '#34d399';
+            ctx.lineWidth = 2;
+            
+            ctx.moveTo(0, points[0]);
+            const step = width / points.length;
+            for (let i = 1; i < points.length; i++) {
+                ctx.lineTo(i * step, points[i]);
+            }
+            ctx.stroke();
+
+            requestAnimationFrame(draw);
+        }
+        draw();
+
+        // Run Scan Action
+        buttons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (isScanning) return;
+                
+                isScanning = true;
+                statusText.textContent = 'SCANNING SUBJECT BIOMETRICS...';
+                statusText.className = 'poly-status scanning';
+                reportCard.classList.add('hidden');
+
+                // Play scanner stress beeps
+                const beepInterval = setInterval(() => {
+                    if (!isScanning) {
+                        clearInterval(beepInterval);
+                        return;
+                    }
+                    audioPack.playBeep(Math.random() * 120 + 700, 0.04);
+                }, 160);
+
+                // Stop scan after 3 seconds
+                setTimeout(() => {
+                    clearInterval(beepInterval);
+                    isScanning = false;
+                    statusText.textContent = 'SCAN COMPLETE - FINDINGS LOGGED';
+                    statusText.className = 'poly-status finished';
+                    audioPack.playBeep(440, 0.12);
+                    setTimeout(() => audioPack.playBeep(880, 0.25), 100);
+
+                    const queryType = btn.getAttribute('data-query');
+                    let feedback = '';
+                    if (queryType === 'history') {
+                        feedback = `BIOMETRIC INTEGRITY: 100%. No signals of romantic historical variables. Heart rate only spikes when subject consumes excessive carbohydrates or refactors database loops. Verdict: Firmly Single.`;
+                    } else if (queryType === 'crush') {
+                        feedback = `CRUSH ANOMALY DETECTED: Stress response flagged during visual focus on Investigator ${investigatorName}. However, subject's verbal default remains locked to: "I am fine. No anomalies to log." Verdict: Safe.`;
+                    } else if (queryType === 'excuses') {
+                        feedback = `AUDIT RESULT: VERIFIED. Excuse integrity has been verified. Priority ratios: CSS refactoring = 75%, Cooking Indomie = 20%, Social networking = 5%. No deceptive deviations found.`;
+                    }
+                    reportText.textContent = feedback;
+                    reportCard.classList.remove('hidden');
+                }, 3000);
+            });
+        });
+    }
+
+    // Chapter V Appeals Overlay
+    function setupAppealsProcess() {
+        const btnAppeal = document.getElementById('btn-appeal-action');
+        const modal = document.getElementById('appeal-modal');
+        const btnCancel = document.getElementById('btn-cancel-appeal');
+        const btnConfirm = document.getElementById('btn-confirm-appeal');
+
+        btnAppeal.addEventListener('click', () => {
+            modal.classList.remove('hidden');
+        });
+
+        btnCancel.addEventListener('click', () => {
+            modal.classList.add('hidden');
+        });
+
+        btnConfirm.addEventListener('click', () => {
+            modal.classList.add('hidden');
+            audioPack.playBeep(880, 0.3);
+
+            // Pre-composed WhatsApp dinner cross-examination request
+            const whatsappMsg = `Hi ${subjectShort}, I am officially filing a GBC Case Appeal. We need a manual cross-examination audit session (dinner date) to verify your records. When are you free?`;
+            
+            // Open message in a new tab
+            const url = `https://wa.me/?text=${encodeURIComponent(whatsappMsg)}`;
+            window.open(url, '_blank');
+        });
     }
 });
