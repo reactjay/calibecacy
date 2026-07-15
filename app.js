@@ -1,0 +1,641 @@
+/* Javascript Operations - The Chronicles of Celibacy */
+
+document.addEventListener('DOMContentLoaded', () => {
+    // State Variables
+    let investigatorName = '';
+    let isAuthorized = false;
+    let currentSectionId = 'cover';
+    let foodCounterInterval = null;
+    let foodCount = 52410; // Base number
+    let hasStamped = false;
+    let isInvestigatorMode = false;
+    
+    // Dynamic dossier settings
+    let subjectName = 'Japheth "JayOnChain" Adamu';
+    let subjectShort = 'JayOnChain';
+    let primarySchool = 'Hekan Women School';
+    let higherSchool = 'Kaduna Polytechnic';
+
+    // Elements
+    const investigatorInput = document.getElementById('investigator-input');
+    const btnAuthorize = document.getElementById('btn-authorize');
+    const authMeta = document.getElementById('auth-meta');
+    const caseIdValue = document.getElementById('case-id-value');
+    const btnStart = document.getElementById('btn-start');
+    const navInvestigatorName = document.getElementById('nav-investigator-name');
+    const navItems = document.querySelectorAll('.nav-item');
+    const sections = document.querySelectorAll('.dossier-section');
+    const prevButtons = document.querySelectorAll('.btn-prev');
+    const nextButtons = document.querySelectorAll('.btn-next');
+    
+    // Core Navigation Setup
+    const navigationMap = {
+        'cover': 'sec-cover',
+        'chapter1': 'sec-chapter1',
+        'chapter2': 'sec-chapter2',
+        'chapter3': 'sec-chapter3',
+        'chapter4': 'sec-chapter4',
+        'verdict': 'sec-verdict'
+    };
+
+    // 1. PARTICLES CANVAS SYSTEM
+    setupParticles();
+
+    // 2. GENERATE CASE ID
+    generateCaseID();
+
+    // Check for Investigator Mode parameters
+    checkURLParams();
+
+    // 3. AUTHORIZATION ACTION
+    btnAuthorize.addEventListener('click', authorizeInvestigator);
+    investigatorInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') authorizeInvestigator();
+    });
+
+    btnStart.addEventListener('click', () => {
+        switchSection('chapter1');
+    });
+
+    // Copy Shareable Link Action
+    const btnCopy = document.getElementById('btn-copy-link');
+    if (btnCopy) {
+        btnCopy.addEventListener('click', () => {
+            const shareInput = document.getElementById('share-link-input');
+            if (shareInput) {
+                shareInput.select();
+                shareInput.setSelectionRange(0, 99999);
+                navigator.clipboard.writeText(shareInput.value).then(() => {
+                    const toast = document.getElementById('copy-toast-msg');
+                    if (toast) {
+                        toast.classList.remove('hidden');
+                        setTimeout(() => toast.classList.add('hidden'), 3000);
+                    }
+                });
+            }
+        });
+    }
+
+    // 4. NAVIGATION CONTROLS
+    navItems.forEach(item => {
+        item.addEventListener('click', () => {
+            if (item.classList.contains('disabled')) return;
+            const target = item.getAttribute('data-target');
+            switchSection(target);
+        });
+    });
+
+    prevButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const target = btn.getAttribute('data-target');
+            switchSection(target);
+        });
+    });
+
+    nextButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const target = btn.getAttribute('data-target');
+            switchSection(target);
+        });
+    });
+
+    // 5. CHAPTER II: OBLIVIOUS ENGINE SIMULATOR
+    setupObliviousEngine();
+
+    // 6. CHAPTER IV: FLIRT SIMULATOR
+    setupFlirtSimulator();
+
+    // 7. VERDICT SIGNATURE & STAMP
+    setupAffidavitStamp();
+
+    // --- FUNCTION DEFINITIONS ---
+
+    // Particles Setup
+    function setupParticles() {
+        const canvas = document.getElementById('particles-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // Particle Class
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 1.5 + 0.5;
+                this.speedX = Math.random() * 0.2 - 0.1;
+                this.speedY = Math.random() * -0.3 - 0.1; // Float upwards
+                this.color = Math.random() > 0.5 ? 'rgba(212, 175, 55, 0.15)' : 'rgba(168, 85, 247, 0.15)';
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.y < 0) {
+                    this.y = canvas.height;
+                    this.x = Math.random() * canvas.width;
+                }
+                if (this.x < 0 || this.x > canvas.width) {
+                    this.speedX *= -1;
+                }
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // Initialize particles
+        for (let i = 0; i < 60; i++) {
+            particles.push(new Particle());
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+        animate();
+    }
+
+    // Generate Case ID
+    function generateCaseID() {
+        const hex = '0123456789ABCDEF';
+        let segment = '';
+        for (let i = 0; i < 5; i++) {
+            segment += hex.charAt(Math.floor(Math.random() * hex.length));
+        }
+        const year = new Date().getFullYear();
+        caseIdValue.textContent = `GBC-${year}-${segment}`;
+    }
+
+    // Authorize Investigator
+    function authorizeInvestigator() {
+        const inputVal = investigatorInput.value.trim();
+        if (!inputVal) {
+            investigatorInput.classList.add('error-shake');
+            setTimeout(() => investigatorInput.classList.remove('error-shake'), 500);
+            return;
+        }
+
+        investigatorName = inputVal;
+        isAuthorized = true;
+
+        if (!isInvestigatorMode) {
+            // Retrieve dynamic input settings
+            subjectName = document.getElementById('subject-input').value.trim() || 'Japheth "JayOnChain" Adamu';
+            primarySchool = document.getElementById('primary-school-input').value.trim() || 'Hekan Women School';
+            higherSchool = document.getElementById('higher-school-input').value.trim() || 'Kaduna Polytechnic';
+
+            // Extract short subject name
+            const quoteMatch = subjectName.match(/["']([^"']+)["']/);
+            if (quoteMatch) {
+                subjectShort = quoteMatch[1];
+            } else {
+                subjectShort = subjectName.split(' ')[0];
+            }
+
+            // Generate customized link for Lead Investigator
+            generateShareLink();
+        }
+
+        // Update Text across elements dynamically
+        navInvestigatorName.textContent = investigatorName.toUpperCase();
+        
+        document.querySelectorAll('.investigator-placeholder').forEach(el => {
+            el.textContent = investigatorName;
+        });
+        
+        updatePlaceholders();
+
+        // Toggle UI states
+        document.getElementById('auth-form-card').classList.add('hidden');
+        authMeta.classList.remove('hidden');
+
+        // Enable Navigation Items
+        navItems.forEach(item => {
+            item.classList.remove('disabled');
+        });
+
+        // Enable Stamp Button state
+        document.getElementById('btn-stamp-action').removeAttribute('disabled');
+        document.getElementById('investigator-signature-display').textContent = investigatorName;
+    }
+
+    // Check URL parameters for Investigator Mode
+    function checkURLParams() {
+        const urlParams = new URLSearchParams(window.location.search);
+        const paramSubject = urlParams.get('subject');
+        const paramPrimary = urlParams.get('primary');
+        const paramHigher = urlParams.get('higher');
+
+        if (paramSubject || paramPrimary || paramHigher) {
+            isInvestigatorMode = true;
+            subjectName = paramSubject || 'Japheth "JayOnChain" Adamu';
+            primarySchool = paramPrimary || 'Hekan Women School';
+            higherSchool = paramHigher || 'Kaduna Polytechnic';
+
+            // Extract short subject name
+            const quoteMatch = subjectName.match(/["']([^"']+)["']/);
+            if (quoteMatch) {
+                subjectShort = quoteMatch[1];
+            } else {
+                subjectShort = subjectName.split(' ')[0];
+            }
+
+            // Hide compiler specific inputs from investigator form
+            document.getElementById('group-subject').classList.add('hidden');
+            document.getElementById('group-primary').classList.add('hidden');
+            document.getElementById('group-higher').classList.add('hidden');
+
+            // Set grid template for single column input field (investigator name)
+            document.querySelector('.config-grid').style.gridTemplateColumns = '1fr';
+
+            // Adjust headers for Investigator Mode
+            document.getElementById('auth-card-title').textContent = 'Investigator Authorization';
+            document.getElementById('auth-card-desc').innerHTML = `You have been assigned to audit the case file of <strong>${subjectName}</strong>. Enter your credentials to begin.`;
+            btnAuthorize.textContent = 'AUTHORIZE & BEGIN AUDIT';
+
+            // Populate all labels immediately
+            updatePlaceholders();
+        }
+    }
+
+    // Update variables dynamically in document placeholders
+    function updatePlaceholders() {
+        document.querySelectorAll('.subject-placeholder').forEach(el => {
+            el.textContent = subjectName;
+        });
+        document.querySelectorAll('.subject-short-placeholder').forEach(el => {
+            el.textContent = subjectShort;
+        });
+        document.querySelectorAll('.primary-school-placeholder').forEach(el => {
+            el.textContent = primarySchool;
+        });
+        document.querySelectorAll('.higher-school-placeholder').forEach(el => {
+            el.textContent = higherSchool;
+        });
+    }
+
+    // Generate Shareable Link with Search Query Params
+    function generateShareLink() {
+        // Construct the URL based on current page address
+        const baseUrl = window.location.origin + window.location.pathname;
+        const queryParams = new URLSearchParams({
+            subject: subjectName,
+            primary: primarySchool,
+            higher: higherSchool
+        });
+        const shareUrl = `${baseUrl}?${queryParams.toString()}`;
+        
+        const shareInput = document.getElementById('share-link-input');
+        if (shareInput) {
+            shareInput.value = shareUrl;
+        }
+
+        // Show compiler share link panel
+        const sharePanel = document.getElementById('compiler-share-panel');
+        if (sharePanel) {
+            sharePanel.classList.remove('hidden');
+        }
+    }
+
+    // Switch Dossier Section
+    function switchSection(targetId) {
+        if (!isAuthorized && targetId !== 'cover') return;
+        
+        currentSectionId = targetId;
+
+        // Update Navigation selection state
+        navItems.forEach(item => {
+            if (item.getAttribute('data-target') === targetId) {
+                item.classList.add('active');
+            } else {
+                item.classList.remove('active');
+            }
+        });
+
+        // Transition Sections
+        sections.forEach(sec => {
+            sec.classList.remove('active');
+        });
+        const activeSection = document.getElementById(navigationMap[targetId]);
+        if (activeSection) {
+            activeSection.classList.add('active');
+            // Scroll section back to top
+            const scrollContainer = activeSection.querySelector('.section-scroll');
+            if (scrollContainer) scrollContainer.scrollTop = 0;
+        }
+
+        // Special Section Activation Events
+        if (targetId === 'chapter3') {
+            triggerStatsCountUp();
+        } else {
+            stopFoodCounter();
+        }
+    }
+
+    // Chapter II Engine Simulator Logs
+    function setupObliviousEngine() {
+        const triggers = document.querySelectorAll('.sim-trigger');
+        const outputTerminal = document.getElementById('engine-terminal-output');
+        
+        const logsData = {
+            pencil: [
+                { type: 'action', text: '[EVENT] Female classmate requested carbon writing implement.' },
+                { type: 'system', text: '[PROCESSING] Calculating proximity risk index...' },
+                { type: 'system', text: '[DEFENSE ACTIVE] Hand-off executed with 1.5m arm-extension buffer.' },
+                { type: 'success', text: '[OUTCOME] Pencil swapped. Zero eye contact achieved. Status: Safe.' }
+            ],
+            crush: [
+                { type: 'action', text: '[EVENT] Direct interrogation: "Who is your crush?"' },
+                { type: 'system', text: '[THREAT DETECTED] High vulnerability scenario. Emotional exposure possible.' },
+                { type: 'system', text: '[COUNTER-TACTIC] Deploying non-romantic entity defense.' },
+                { type: 'success', text: '[OUTCOME] Answer submitted: "Optimus Prime". Inquiry terminated. Status: Safe.' }
+            ],
+            partner: [
+                { type: 'action', text: '[EVENT] Seating placement adjacent to female colleague.' },
+                { type: 'system', text: '[COGNITIVE DEFENSE] Constructing physical boundary metrics.' },
+                { type: 'system', text: '[BARRIER] Placed 3 heavy chemistry textbooks in partition zone.' },
+                { type: 'success', text: '[OUTCOME] Area secured. Discussion limited to Calculus formulas. Status: Safe.' }
+            ],
+            valentines: [
+                { type: 'action', text: '[EVENT] Annual greeting card exchange event detected.' },
+                { type: 'system', text: '[DEFENSIVE PATROL] Initiating tactical retreat protocols.' },
+                { type: 'system', text: '[ACTIONS] Closed window blinds, launched Minecraft server for 14 hours.' },
+                { type: 'success', text: '[OUTCOME] Absolute containment. Consumed 1 box of sweet biscuits. Status: Safe.' }
+            ]
+        };
+
+        triggers.forEach(trigger => {
+            trigger.addEventListener('click', () => {
+                const eventKey = trigger.getAttribute('data-event');
+                const logLines = logsData[eventKey];
+                
+                // Clear terminal content
+                outputTerminal.innerHTML = '';
+                
+                // Append lines sequentially simulating typing
+                logLines.forEach((line, index) => {
+                    setTimeout(() => {
+                        const lineEl = document.createElement('div');
+                        lineEl.className = `terminal-line ${line.type}`;
+                        lineEl.textContent = line.text;
+                        outputTerminal.appendChild(lineEl);
+                        outputTerminal.scrollTop = outputTerminal.scrollHeight;
+                    }, index * 400);
+                });
+            });
+        });
+    }
+
+    // Chapter III Stats Count Up
+    function triggerStatsCountUp() {
+        // Zero counters stay zero, but let's run animation effect
+        animateValue('stat-dates', 0, 0, 1000);
+        animateValue('stat-walks', 0, 0, 1000);
+        animateValue('stat-situationships', 0, 0, 1000);
+        
+        // Food count counter
+        animateValue('stat-food', 0, foodCount, 1500, () => {
+            // Once base count-up is finished, tick up periodically
+            startFoodCounter();
+        });
+    }
+
+    function animateValue(id, start, end, duration, callback) {
+        const obj = document.getElementById(id);
+        if (!obj) return;
+        if (start === end) {
+            obj.textContent = end.toLocaleString();
+            if (callback) callback();
+            return;
+        }
+        
+        const range = end - start;
+        let current = start;
+        const increment = end > start ? Math.ceil(range / (duration / 16)) : -1;
+        const stepTime = 16; // approx 60fps
+        
+        const timer = setInterval(() => {
+            current += increment;
+            if ((increment > 0 && current >= end) || (increment < 0 && current <= end)) {
+                current = end;
+                clearInterval(timer);
+                if (callback) callback();
+            }
+            obj.textContent = current.toLocaleString();
+        }, stepTime);
+    }
+
+    function startFoodCounter() {
+        stopFoodCounter();
+        foodCounterInterval = setInterval(() => {
+            foodCount += Math.floor(Math.random() * 3) + 1;
+            const foodObj = document.getElementById('stat-food');
+            if (foodObj) {
+                foodObj.textContent = foodCount.toLocaleString();
+            }
+        }, 1500);
+    }
+
+    function stopFoodCounter() {
+        if (foodCounterInterval) {
+            clearInterval(foodCounterInterval);
+            foodCounterInterval = null;
+        }
+    }
+
+    // Chapter IV Flirt Simulator Logic
+    function setupFlirtSimulator() {
+        const scenarios = {
+            1: {
+                prompt: "A classmate says: \"It's really cold today, I wish I had a jacket.\"",
+                options: [
+                    {
+                        text: "Hand over jacket silently and stand in freezing wind.",
+                        reply: "*hands over jacket silently, turns around, and stands in the freezing wind*",
+                        report: "CRITICAL FAILURE. Subject physical hand-off completed, but verbal exchange index was 0. Subject caught a mild cold and spent the weekend drinking warm lemon water alone. No romance detected."
+                    },
+                    {
+                        text: "Explain thermodynamics and heat conservation.",
+                        reply: "According to thermodynamics, shivering is your body's motor response to generate kinetic warmth. You should have worn a thicker sweater.",
+                        report: "TECHNICAL INTERRUPT. Subject spent 12 minutes explaining convective heat transfer coefficients. The conversation died. Subject returned to default single state."
+                    },
+                    {
+                        text: "Agree and propose immediate departure.",
+                        reply: "Same. My hands are frozen. I'm going home to sleep under three blankets. See you tomorrow.",
+                        report: "TACTICAL EXIT. Subject exited the coordinate range immediately. No further conversational handshake established. Singleness maintained."
+                    }
+                ]
+            },
+            2: {
+                prompt: "A colleague messages: \"What are you doing this weekend? I'm free.\"",
+                options: [
+                    {
+                        text: "Declare detailed hardware maintenance.",
+                        reply: "I am taking apart my mechanical keyboard to lubricate the stabilizers and refactor CSS on my repository.",
+                        report: "DEFAULT SYSTEM RESTORE. Keyboard is dust-free. Code is clean. Social engagement level: 0.0%. Subject spent weekend in absolute isolation."
+                    },
+                    {
+                        text: "Propose high-stress strategy board match.",
+                        reply: "Nothing. We can play a 10-minute blitz match on chess.com. I'll send the lobby link, I get white pieces.",
+                        report: "COGNITIVE STALL. Interlocutor did not understand chess openings. Game was not initialized. Subject spent weekend studying the Sicilian Defense."
+                    },
+                    {
+                        text: "Acknowledge availability and close contact.",
+                        reply: "Nice! Enjoy your free time. Make sure you get enough rest.",
+                        report: "COMMUNICATION TERMINATED. Subject went offline to watch video essays. Signal completely lost. Romance index: 0.0."
+                    }
+                ]
+            },
+            3: {
+                prompt: "Classmate states: \"You look really nice today, did you do something to your hair?\"",
+                options: [
+                    {
+                        text: "Suspicion and hygiene denial.",
+                        reply: "No, I just forgot to wash it this morning. Is there dirt visible on it?",
+                        report: "DEFENSIVE DEFLECT. Subject interpreted aesthetic praise as a hygiene failure audit. Dialogue stalled instantly."
+                    },
+                    {
+                        text: "Provide statistical geometry breakdown.",
+                        reply: "The follicle geometry is identical to the past 74 days. It is statistically highly improbable that you noticed a structural alteration.",
+                        report: "ANALYTICAL FAILURE. Interlocutor ceased chatting. Subject logged out and returned to refactoring database queries."
+                    },
+                    {
+                        text: "Attribute physical properties to aerodynamics.",
+                        reply: "The wind velocity was quite high on the way to the building. Must be wind resistance shaping it.",
+                        report: "OUTCOME: NEUTRAL. Subject attributed personal appearance entirely to external fluid dynamics. Zero flirtatious response registered."
+                    }
+                ]
+            }
+        };
+
+        const scenarioButtons = document.querySelectorAll('.sim-scenario-btn');
+        const simPrompt = document.getElementById('sim-prompt');
+        const simFeedback = document.getElementById('sim-feedback');
+        const simOutcome = document.getElementById('sim-outcome');
+        const simOutcomeText = document.getElementById('sim-outcome-text');
+        const optionsWrapper = document.getElementById('sim-options-wrapper');
+        const optionsGrid = document.getElementById('sim-options-grid');
+
+        scenarioButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Clear active states on buttons
+                scenarioButtons.forEach(b => b.classList.remove('btn-accent'));
+                btn.classList.add('btn-accent');
+
+                const scNum = btn.getAttribute('data-scenario');
+                const data = scenarios[scNum];
+
+                // Load prompt
+                simPrompt.textContent = `Scenario Prompt: "${data.prompt}"`;
+                
+                // Clear feed & outcome
+                simFeedback.innerHTML = '<div class="placeholder-text">Waiting for subject action selection...</div>';
+                simOutcome.classList.add('hidden');
+
+                // Render options
+                optionsGrid.innerHTML = '';
+                data.options.forEach((opt, idx) => {
+                    const optBtn = document.createElement('button');
+                    optBtn.className = 'btn btn-secondary';
+                    optBtn.textContent = opt.text;
+                    optBtn.addEventListener('click', () => {
+                        executeSimulationStep(data.prompt, opt.reply, opt.report);
+                    });
+                    optionsGrid.appendChild(optBtn);
+                });
+
+                optionsWrapper.classList.remove('hidden');
+            });
+        });
+
+        function executeSimulationStep(promptText, replyText, reportText) {
+            // Render dialog bubbles
+            simFeedback.innerHTML = `
+                <div class="feedback-dialog">
+                    <div class="bubble crush-prompt"><strong>Investigator / Target:</strong> "${promptText}"</div>
+                    <div class="bubble subject-reply"><strong>Subject (${subjectShort}):</strong> "${replyText}"</div>
+                </div>
+            `;
+
+            // Render lab outcome report
+            simOutcomeText.textContent = reportText;
+            simOutcome.classList.remove('hidden');
+        }
+    }
+
+    // Affidavit & Stamp Animation
+    function setupAffidavitStamp() {
+        const btnStamp = document.getElementById('btn-stamp-action');
+        const stampTargetZone = document.getElementById('stamp-target-zone');
+        const caseStatusEl = document.querySelector('.case-meta .meta-value');
+
+        btnStamp.addEventListener('click', () => {
+            if (!isAuthorized || hasStamped) return;
+
+            hasStamped = true;
+            btnStamp.setAttribute('disabled', 'true');
+            btnStamp.textContent = 'DOCUMENT CERTIFIED';
+            
+            // Update Case status
+            caseStatusEl.textContent = 'VERIFIED SINGLE';
+            caseStatusEl.className = 'meta-value status-resolved';
+
+            // Create stamp SVG overlay
+            const stampContainer = document.createElement('div');
+            stampContainer.className = 'applied-stamp';
+            stampContainer.innerHTML = `
+                <svg viewBox="0 0 100 100" class="stamp-svg">
+                    <!-- Stamp circular outline -->
+                    <circle cx="50" cy="50" r="42" fill="none" stroke="var(--seal-red)" stroke-width="3" stroke-dasharray="1 1"/>
+                    <circle cx="50" cy="50" r="38" fill="none" stroke="var(--seal-red)" stroke-width="2"/>
+                    
+                    <!-- Text path details -->
+                    <path id="stampPath" d="M 18,50 A 32,32 0 1,1 82,50" fill="none" stroke="none" />
+                    <text font-family="var(--font-mono)" font-size="7.5" fill="var(--seal-red)" font-weight="900" letter-spacing="1">
+                        <textPath href="#stampPath" startOffset="50%" text-anchor="middle">
+                            GLOBAL BUREAU OF CELIBACY
+                        </textPath>
+                    </text>
+                    
+                    <!-- Center stamp text -->
+                    <text x="50" y="48" font-family="var(--font-sans)" font-size="10" font-weight="900" fill="var(--seal-red)" text-anchor="middle" letter-spacing="0.5">VERIFIED</text>
+                    <text x="50" y="60" font-family="var(--font-sans)" font-size="10" font-weight="900" fill="var(--seal-red)" text-anchor="middle" letter-spacing="0.5">SINGLE</text>
+                    <text x="50" y="70" font-family="var(--font-mono)" font-size="5" fill="var(--seal-red)" text-anchor="middle">CASE SECURE</text>
+                </svg>
+            `;
+            
+            stampTargetZone.appendChild(stampContainer);
+
+            // Audio synthesis / visual impact shake
+            triggerImpactShake();
+        });
+    }
+
+    function triggerImpactShake() {
+        const container = document.getElementById('affidavit-print');
+        container.style.animation = 'none';
+        
+        // Simple shake animation trigger
+        container.style.transform = 'scale(0.98)';
+        setTimeout(() => {
+            container.style.transform = 'scale(1.01)';
+            setTimeout(() => {
+                container.style.transform = 'scale(1)';
+            }, 100);
+        }, 100);
+    }
+});

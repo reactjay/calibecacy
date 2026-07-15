@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Chronicles of Celibacy - GBC Investigative Report</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Background Particles Canvas -->
+    <canvas id="particles-canvas"></canvas>
+
+    <div class="app-container">
+        <!-- HEADER / BRANDING -->
+        <header class="dossier-header">
+            <div class="gbc-logo-badge">
+                <svg width="40" height="40" viewBox="0 0 100 100" class="logo-svg">
+                    <circle cx="50" cy="50" r="45" fill="none" stroke="var(--gold)" stroke-width="2"/>
+                    <circle cx="50" cy="50" r="38" fill="none" stroke="var(--gold-dim)" stroke-width="1" stroke-dasharray="3 3"/>
+                    <path d="M 30,50 Q 50,20 70,50 Q 50,80 30,50" fill="none" stroke="var(--purple)" stroke-width="2"/>
+                    <text x="50" y="55" font-family="'Playfair Display', serif" font-size="18" fill="var(--gold)" text-anchor="middle" font-weight="bold">GBC</text>
+                </svg>
+                <div class="logo-text">
+                    <span class="agency-title">GLOBAL BUREAU OF CELIBACY</span>
+                    <span class="dossier-subtitle">OFFICIAL CASE RECORD</span>
+                </div>
+            </div>
+            <div class="case-meta">
+                <span class="meta-label">CASE STATUS:</span>
+                <span class="meta-value status-unresolved">PENDING VERIFICATION</span>
+            </div>
+        </header>
+
+        <!-- MAIN WINDOW -->
+        <main class="dossier-window">
+            
+            <!-- SIDEBAR INDEX / NAVIGATION -->
+            <nav class="dossier-nav" id="dossierNav">
+                <div class="nav-header">DOSSIER INDEX</div>
+                <ul>
+                    <li class="nav-item active" data-target="cover">
+                        <span class="nav-num">00</span>
+                        <span class="nav-name">Cover Page</span>
+                    </li>
+                    <li class="nav-item disabled" data-target="chapter1">
+                        <span class="nav-num">01</span>
+                        <span class="nav-name">Genesis of Solitude</span>
+                    </li>
+                    <li class="nav-item disabled" data-target="chapter2">
+                        <span class="nav-num">02</span>
+                        <span class="nav-name">Oblivious Era</span>
+                    </li>
+                    <li class="nav-item disabled" data-target="chapter3">
+                        <span class="nav-num">03</span>
+                        <span class="nav-name">The Modern Era</span>
+                    </li>
+                    <li class="nav-item disabled" data-target="chapter4">
+                        <span class="nav-num">04</span>
+                        <span class="nav-name">Behavior Lab</span>
+                    </li>
+                    <li class="nav-item disabled" data-target="verdict">
+                        <span class="nav-num">05</span>
+                        <span class="nav-name">Official Verdict</span>
+                    </li>
+                </ul>
+                <div class="nav-investigator">
+                    <div class="lbl">LEAD INVESTIGATOR:</div>
+                    <div class="val" id="nav-investigator-name">UNASSIGNED</div>
+                </div>
+            </nav>
+
+            <!-- CONTENT SECTIONS (THE CASE FILE) -->
+            <div class="dossier-content">
+                
+                <!-- COVER PAGE SECTION -->
+                <section class="dossier-section active" id="sec-cover">
+                    <div class="cover-layout">
+                        <div class="confidential-stamp">CLASSIFIED</div>
+                        <h1 class="main-title">THE CHRONICLES OF CELIBACY</h1>
+                        <p class="main-subtitle">An Investigative Report into the Life of <span class="subject-placeholder">Japheth "JayOnChain" Adamu</span></p>
+                        
+                        <div class="disclaimer-note">
+                            Commissioned to resolve a dispute regarding alleged relationship history.
+                        </div>
+
+                        <!-- Investigator Setup Form -->
+                        <div class="investigator-input-card glass-panel" id="auth-form-card">
+                            <h3 class="panel-title gold-text" id="auth-card-title">Dossier Authorization</h3>
+                            <p class="panel-desc" id="auth-card-desc">Provide verification details to compile and access the case files.</p>
+                            
+                            <div class="config-grid">
+                                <div class="input-group" id="group-investigator">
+                                    <label for="investigator-input">Lead Investigator Name</label>
+                                    <input type="text" id="investigator-input" placeholder="Enter Investigator Name (e.g. Sophia)..." maxlength="35" autocomplete="off">
+                                </div>
+                                <div class="input-group" id="group-subject">
+                                    <label for="subject-input">Subject Name</label>
+                                    <input type="text" id="subject-input" value="Japheth 'JayOnChain' Adamu" placeholder="Enter Subject Name..." maxlength="35" autocomplete="off">
+                                </div>
+                                <div class="input-group" id="group-primary">
+                                    <label for="primary-school-input">Primary Institution</label>
+                                    <input type="text" id="primary-school-input" value="Hekan Women School" placeholder="Enter Primary School..." maxlength="40" autocomplete="off">
+                                </div>
+                                <div class="input-group" id="group-higher">
+                                    <label for="higher-school-input">Higher Institution</label>
+                                    <input type="text" id="higher-school-input" value="Kaduna Polytechnic" placeholder="Enter Higher Institution..." maxlength="40" autocomplete="off">
+                                </div>
+                            </div>
+                            
+                            <button id="btn-authorize" class="btn btn-primary glow-btn full-width">COMPILE & AUTHORIZE DOSSIER</button>
+                        </div>
+
+                        <!-- Wax Seal & Case ID (Initially hidden/faded until authorized, or shown as authorization result) -->
+                        <div class="authorization-dossier-meta hidden" id="auth-meta">
+                            <div class="case-id-display">
+                                <span class="mono-label">CASE ID:</span>
+                                <span id="case-id-value" class="mono-value">GBC-2026-X8F92</span>
+                            </div>
+
+                            <!-- Share Link Panel (Only shown in compiler mode) -->
+                            <div class="share-panel glass-panel hidden" id="compiler-share-panel">
+                                <h4 class="share-title gold-text">📂 Shareable Case File Link</h4>
+                                <p class="panel-desc">Send this pre-filled link to the Lead Investigator (crush) so they can enter their name and audit your records:</p>
+                                <div class="share-row">
+                                    <input type="text" id="share-link-input" readonly>
+                                    <button id="btn-copy-link" class="btn btn-accent glow-btn">COPY LINK</button>
+                                </div>
+                                <div class="copy-toast hidden" id="copy-toast-msg">✓ Link copied to clipboard!</div>
+                            </div>
+
+                            <div class="wax-seal-wrapper">
+                                <svg class="wax-seal" viewBox="0 0 100 100" width="120" height="120">
+                                    <!-- Inner wax blob -->
+                                    <path d="M 50,10 C 65,8 85,20 90,38 C 95,55 85,75 75,85 C 65,95 35,92 20,80 C 5,68 8,45 15,30 C 22,15 35,12 50,10 Z" fill="var(--seal-red)" filter="url(#drop-shadow)"/>
+                                    <!-- Concentric inner text circle -->
+                                    <circle cx="50" cy="50" r="30" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="1" stroke-dasharray="2 2"/>
+                                    <text x="50" y="44" font-family="'Playfair Display', serif" font-size="12" fill="rgba(255,255,255,0.8)" text-anchor="middle" font-weight="bold">GBC</text>
+                                    <text x="50" y="58" font-family="'Outfit', sans-serif" font-size="6" fill="rgba(255,255,255,0.6)" text-anchor="middle" letter-spacing="1">SEAL OF</text>
+                                    <text x="50" y="65" font-family="'Outfit', sans-serif" font-size="6" fill="rgba(255,255,255,0.6)" text-anchor="middle" letter-spacing="1">CELIBACY</text>
+                                    
+                                    <!-- SVG Filter for realistic shadow -->
+                                    <defs>
+                                        <filter id="drop-shadow" x="-10%" y="-10%" width="130%" height="130%">
+                                            <feDropShadow dx="2" dy="4" stdDeviation="3" flood-color="#000" flood-opacity="0.6"/>
+                                        </filter>
+                                    </defs>
+                                </svg>
+                                <span class="seal-caption">OFFICIAL EMBOSSMENT</span>
+                            </div>
+                            
+                            <button id="btn-start" class="btn btn-accent glow-btn btn-large">BEGIN INVESTIGATION</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- CHAPTER I: GENESIS OF SOLITUDE -->
+                <section class="dossier-section" id="sec-chapter1">
+                    <div class="section-scroll">
+                        <div class="chapter-header">
+                            <span class="chapter-number">CHAPTER I</span>
+                            <h2>The Genesis of Solitude</h2>
+                            <span class="timeframe">Ages 0 – 12</span>
+                        </div>
+                        
+                        <div class="academic-record-header glass-panel">
+                            <div class="record-meta">
+                                <div><strong>RECORD LOG:</strong> Early Development Archives</div>
+                                <div><strong>LOCATION:</strong> <span class="primary-school-placeholder">Hekan Women School</span> (Primary Phase)</div>
+                            </div>
+                            <p class="record-intro">
+                                Investigation into early childhood indicators shows that the subject spent critical developmental years focusing on non-romantic entities.
+                            </p>
+                        </div>
+
+                        <div class="evidence-grid">
+                            <!-- Left: School Log Cards -->
+                            <div class="evidence-timeline">
+                                <div class="timeline-event glass-panel">
+                                    <div class="event-badge">LOG #01</div>
+                                    <div class="event-year">2002 – 2008</div>
+                                    <h4 class="event-title">Biscuit Supremacy Phase</h4>
+                                    <p class="event-desc">Subject displayed high priority towards school snacks, lunchbox preservation, and playground territory. Social interaction with female counterparts was strictly transactional (trading biscuits).</p>
+                                </div>
+                                <div class="timeline-event glass-panel">
+                                    <div class="event-badge">LOG #02</div>
+                                    <div class="event-year">2008 – 2012</div>
+                                    <h4 class="event-title">The Primary Co-existence</h4>
+                                    <p class="event-desc">Enrolled at school. Subject managed to remain in close proximity to females for years without registering a single flirtatious signal, interpreting all interactions as competitive homework tasks.</p>
+                                </div>
+                            </div>
+
+                            <!-- Right: Witness Statements -->
+                            <div class="witness-statements">
+                                <h3 class="subsection-title"><span class="icon">💬</span> Witness Depositions</h3>
+                                
+                                <div class="statement-card glass-panel">
+                                    <div class="quote-symbol">“</div>
+                                    <p class="quote-text">We were more concerned about biscuits than girls. If a girl wanted your lunch box, that was a security breach, not a romantic opportunity.</p>
+                                    <div class="quote-author">
+                                        <div class="author-name">Emeka</div>
+                                        <div class="author-relation">Childhood Associate</div>
+                                    </div>
+                                </div>
+
+                                <div class="statement-card glass-panel">
+                                    <div class="quote-symbol">“</div>
+                                    <p class="quote-text">Romance was not in the syllabus. Recess was entirely dedicated to debating cartoon power levels and playing football. <span class="subject-short-placeholder">Jay</span> was completely immune to girls.</p>
+                                    <div class="quote-author">
+                                        <div class="author-name">Sadiq</div>
+                                        <div class="author-relation">Field Companion</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="conclusion-box glass-panel border-gold">
+                            <span class="conclusion-tag">INVESTIGATOR SUMMARY NOTE:</span>
+                            <p>No romantic records found in early developmental phase. Subject's core interests remained restricted to cartoons, playground sports, and educational survival.</p>
+                        </div>
+
+                        <div class="navigation-footer">
+                            <button class="btn btn-secondary btn-prev" data-target="cover">BACK</button>
+                            <button class="btn btn-accent btn-next" data-target="chapter2">PROCEED TO CHAPTER II</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- CHAPTER II: OBLIVIOUS ERA -->
+                <section class="dossier-section" id="sec-chapter2">
+                    <div class="section-scroll">
+                        <div class="chapter-header">
+                            <span class="chapter-number">CHAPTER II</span>
+                            <h2>The Golden Age of Oblivious Living</h2>
+                            <span class="timeframe">Secondary School Era | Ages 13 – 18</span>
+                        </div>
+
+                        <div class="era-intro glass-panel">
+                            <p><strong>ANALYSIS REPORT:</strong> During puberty, while global averages show a significant spike in romantic interest, the subject developed a robust cognitive shielding system known as the <em>Oblivious Avoidance Engine</em>.</p>
+                        </div>
+
+                        <!-- Interactive Excuse / Behavior Engine -->
+                        <div class="behavior-engine-container">
+                            <div class="engine-controls glass-panel">
+                                <h3 class="panel-title amethyst-text">The Romantic Avoidance Engine</h3>
+                                <p class="panel-desc">Simulate the subject's behavior when a female interaction event occurred during secondary school.</p>
+                                
+                                <div class="simulation-events">
+                                    <button class="btn btn-secondary sim-trigger" data-event="pencil">A girl asks to borrow a pencil</button>
+                                    <button class="btn btn-secondary sim-trigger" data-event="crush">Classmate asks "Who do you like?"</button>
+                                    <button class="btn btn-secondary sim-trigger" data-event="partner">Assigned seat next to a girl</button>
+                                    <button class="btn btn-secondary sim-trigger" data-event="valentines">Valentine's Day arrives</button>
+                                </div>
+
+                                <div class="engine-screen-box">
+                                    <div class="screen-header">
+                                        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+                                        <span class="screen-title">GBC_ENGINE_LOGS.EXE</span>
+                                    </div>
+                                    <div class="screen-content" id="engine-terminal-output">
+                                        <div class="terminal-line system">[SYSTEM] Engine initialized. Select interaction event above to run logs...</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Flowchart UI representation -->
+                            <div class="flowchart-panel glass-panel">
+                                <h3 class="panel-title gold-text">Cognitive Decision Tree</h3>
+                                <div class="flowchart-visual">
+                                    <div class="flow-node highlight">
+                                        <span class="node-label">Female Interaction Detects</span>
+                                    </div>
+                                    <div class="flow-arrow">▼</div>
+                                    <div class="flow-node">
+                                        <span class="node-label">Did He Try to Flirt?</span>
+                                    </div>
+                                    <div class="flow-row-nodes">
+                                        <div class="flow-branch branch-no">
+                                            <span class="branch-label">NO</span>
+                                            <div class="flow-arrow">▼</div>
+                                            <div class="flow-node green-node">
+                                                <span class="node-label">Study Academics</span>
+                                            </div>
+                                        </div>
+                                        <div class="flow-branch branch-yes">
+                                            <span class="branch-label">YES (0% Prob)</span>
+                                            <div class="flow-arrow">▼</div>
+                                            <div class="flow-node red-node">
+                                                <span class="node-label">Cognitive Panic</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="flow-arrow">▼</div>
+                                    <div class="flow-node gold-node">
+                                        <span class="node-label">Status Secured: Single</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="navigation-footer">
+                            <button class="btn btn-secondary btn-prev" data-target="chapter1">BACK</button>
+                            <button class="btn btn-accent btn-next" data-target="chapter3">PROCEED TO CHAPTER III</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- CHAPTER III: THE MODERN ERA -->
+                <section class="dossier-section" id="sec-chapter3">
+                    <div class="section-scroll">
+                        <div class="chapter-header">
+                            <span class="chapter-number">CHAPTER III</span>
+                            <h2>The Modern Era</h2>
+                            <span class="timeframe"><span class="higher-school-placeholder">Kaduna Polytechnic</span> | Ages 19 – Present</span>
+                        </div>
+
+                        <div class="academic-record-header glass-panel">
+                            <div class="record-meta">
+                                <div><strong>ACADEMIC TENURE:</strong> <span class="higher-school-placeholder">Kaduna Polytechnic</span></div>
+                                <div><strong>INVESTIGATIVE SCOPE:</strong> Adulthood and Tech Era</div>
+                            </div>
+                            <p class="record-intro">
+                                As the subject transition to higher institution and technology focus ("<span class="subject-short-placeholder">JayOnChain</span>"), data shows absolute stability in relationship metrics. Zero anomalies recorded.
+                            </p>
+                        </div>
+
+                        <!-- Premium Stats Dashboard -->
+                        <div class="stats-dashboard">
+                            <div class="stat-card glass-panel count-up-card">
+                                <div class="stat-icon">📅</div>
+                                <div class="stat-number" id="stat-dates">0</div>
+                                <div class="stat-label">Dates Attended</div>
+                                <div class="stat-sub">Historical verified records</div>
+                            </div>
+                            <div class="stat-card glass-panel count-up-card">
+                                <div class="stat-icon">🍃</div>
+                                <div class="stat-number" id="stat-walks">0</div>
+                                <div class="stat-label">Romantic Walks</div>
+                                <div class="stat-sub">Zero twilight navigation logged</div>
+                            </div>
+                            <div class="stat-card glass-panel count-up-card">
+                                <div class="stat-icon">⚠️</div>
+                                <div class="stat-number" id="stat-situationships">0</div>
+                                <div class="stat-label">Situationships</div>
+                                <div class="stat-sub">No talking stages progressed</div>
+                            </div>
+                            <div class="stat-card glass-panel count-up-card span-all">
+                                <div class="stat-icon">🍕</div>
+                                <div class="stat-number-wrapper">
+                                    <span class="stat-number font-mono" id="stat-food">0</span>
+                                </div>
+                                <div class="stat-label">Times Food / Coding Prioritized Over Socializing</div>
+                                <div class="stat-sub">Interactive counter calculating historical behavior</div>
+                            </div>
+                        </div>
+
+                        <!-- System Note -->
+                        <div class="system-observation glass-panel">
+                            <div class="obs-header">
+                                <span class="obs-icon">🔍</span>
+                                <strong>BEHAVIORAL OBSERVATION LOG:</strong>
+                            </div>
+                            <p class="obs-text">
+                                Subject displays strong consistency in behavioral pattern. The ratio of time allocated to studying blockchain tech, writing CSS, and eating indomie noodles compared to romantic outings remains infinite. No romantic data detected.
+                            </p>
+                        </div>
+
+                        <div class="navigation-footer">
+                            <button class="btn btn-secondary btn-prev" data-target="chapter2">BACK</button>
+                            <button class="btn btn-accent btn-next" data-target="chapter4">PROCEED TO CHAPTER IV</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- CHAPTER IV: BEHAVIOR LAB (FLIRT SIMULATOR) -->
+                <section class="dossier-section" id="sec-chapter4">
+                    <div class="section-scroll">
+                        <div class="chapter-header">
+                            <span class="chapter-number">CHAPTER IV</span>
+                            <h2>Behavioral Simulation Lab</h2>
+                            <span class="timeframe">Controlled Testing Atmosphere</span>
+                        </div>
+
+                        <div class="lab-intro glass-panel">
+                            <p><strong>LAB NOTICE:</strong> This environment simulates communication prompts to measure <span class="subject-short-placeholder">Japheth</span>'s conversational responses under stress. Results show consistent non-romantic defaults.</p>
+                        </div>
+
+                        <!-- Interactive Simulator Sandbox -->
+                        <div class="simulator-box glass-panel">
+                            <div class="simulator-header">
+                                <span class="badge-live">SIMULATING SUBJECT RESPONSES</span>
+                                <span class="lab-id">LAB-ID: GBC-99-TEST</span>
+                            </div>
+
+                            <div class="simulator-main">
+                                <!-- Interactive Screen -->
+                                <div class="sim-screen glass-panel">
+                                    <div class="scenario-prompt" id="sim-prompt">
+                                        Select a testing scenario below to run the simulation.
+                                    </div>
+                                    <div class="simulation-feedback" id="sim-feedback">
+                                        <!-- Interactive Result will go here -->
+                                        <div class="placeholder-text">Waiting for test initialization...</div>
+                                    </div>
+                                    <div class="outcome-report hidden" id="sim-outcome">
+                                        <div class="report-header">TEST OUTCOME REPORT</div>
+                                        <div class="report-text" id="sim-outcome-text"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Testing Scenarios Trigger -->
+                                <div class="scenario-selector">
+                                    <h4>TEST CASE SELECTION:</h4>
+                                    <button class="btn btn-secondary sim-scenario-btn" data-scenario="1">
+                                        Scenario 1: Temperature Observation
+                                    </button>
+                                    <button class="btn btn-secondary sim-scenario-btn" data-scenario="2">
+                                        Scenario 2: Weekend Availability Probe
+                                    </button>
+                                    <button class="btn btn-secondary sim-scenario-btn" data-scenario="3">
+                                        Scenario 3: Subtle Compliment Vector
+                                    </button>
+                                </div>
+
+                                <!-- Response Options (Hidden initially until scenario chosen) -->
+                                <div class="sim-options-panel hidden" id="sim-options-wrapper">
+                                    <h4>SELECT SUBJECT ACTION TO EXECUTE:</h4>
+                                    <div class="options-grid" id="sim-options-grid">
+                                        <!-- Buttons populated dynamically -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="navigation-footer">
+                            <button class="btn btn-secondary btn-prev" data-target="chapter3">BACK</button>
+                            <button class="btn btn-accent btn-next" data-target="verdict">PROCEED TO FINAL VERDICT</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- SECTION V: OFFICIAL VERDICT (AFFIDAVIT) -->
+                <section class="dossier-section" id="sec-verdict">
+                    <div class="section-scroll">
+                        <div class="chapter-header">
+                            <span class="chapter-number">FINAL DOSSIER</span>
+                            <h2>Official Verdict</h2>
+                            <span class="timeframe">Bureau Certification</span>
+                        </div>
+
+                        <!-- Interactive Certificate Area -->
+                        <div class="affidavit-container glass-panel border-gold" id="affidavit-print">
+                            <div class="affidavit-seal-watermark">GBC</div>
+                            
+                            <div class="affidavit-header">
+                                <h3 class="affidavit-agency">GLOBAL BUREAU OF CELIBACY</h3>
+                                <p class="affidavit-doc-title">CERTIFICATE OF ABSOLUTE SINGLEHOOD</p>
+                                <div class="divider-line"></div>
+                            </div>
+
+                            <div class="affidavit-body">
+                                <p>This document serves as formal declaration and certification by the Global Bureau of Celibacy, compiled in cooperation with lead investigator <span class="investigator-placeholder signature-text">[Unassigned]</span>.</p>
+                                
+                                <p class="declaration-text">
+                                    Having analyzed all primary school data from <strong class="gold-text"><span class="primary-school-placeholder">Hekan Women School</span></strong>, secondary school behavioral logs, and <span class="higher-school-placeholder">Kaduna Polytechnic</span> records, the Bureau hereby verifies that:
+                                </p>
+                                
+                                <h2 class="subject-highlight subject-placeholder">JAPHETH "JAYONCHAIN" ADAMU</h2>
+                                
+                                <p class="declaration-conclusion">
+                                    has maintained an unbroken, consistent, and absolute state of singleness throughout his entire natural life, with zero recorded relationship anomalies or undisclosed romantic partnerships.
+                                </p>
+                            </div>
+
+                            <!-- Interactive Stamp Placement Location -->
+                            <div class="stamp-landing-zone" id="stamp-target-zone">
+                                <!-- Stamp will be dynamically appended here upon clicking stamp button -->
+                            </div>
+
+                            <div class="affidavit-signatures">
+                                <div class="signature-block">
+                                    <div class="sig-line signature-text">Global Bureau Representative</div>
+                                    <div class="sig-title">OFFICIAL GBC VERIFIER</div>
+                                </div>
+                                <div class="signature-block">
+                                    <div class="sig-line signature-text" id="investigator-signature-display">Waiting for Authorization...</div>
+                                    <div class="sig-title">LEAD INVESTIGATOR</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action panel to stamp the document -->
+                        <div class="action-panel glass-panel">
+                            <h3>Certification Procedure</h3>
+                            <p>To finalize the case file, the Lead Investigator must apply the official stamp of verification to the affidavit above.</p>
+                            <button id="btn-stamp-action" class="btn btn-accent btn-large glow-btn" disabled>APPLY OFFICIAL STAMP</button>
+                            <div class="stamp-tip">Please ensure you have inputted your Investigator Credentials on the cover page first!</div>
+                        </div>
+
+                        <div class="navigation-footer">
+                            <button class="btn btn-secondary btn-prev" data-target="chapter4">BACK</button>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+    <!-- Dossier Scripts -->
+    <script src="app.js"></script>
+</body>
+</html>
