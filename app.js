@@ -364,10 +364,13 @@ document.addEventListener('DOMContentLoaded', () => {
         isAuthorized = true;
 
         if (!isInvestigatorMode) {
-            // Retrieve dynamic input settings
-            subjectName = document.getElementById('subject-input').value.trim() || 'Japheth "JayOnChain" Adamu';
-            primarySchool = document.getElementById('primary-school-input').value.trim() || 'Hekan Women School';
-            higherSchool = document.getElementById('higher-school-input').value.trim() || 'Kaduna Polytechnic';
+            subjectName = document.getElementById('subject-input').value.trim();
+            primarySchool = document.getElementById('primary-school-input').value.trim();
+            higherSchool = document.getElementById('higher-school-input').value.trim();
+
+            if (!subjectName) {
+                subjectName = 'Japheth "JayOnChain" Adamu';
+            }
 
             // Extract short subject name
             const quoteMatch = subjectName.match(/["']([^"']+)["']/);
@@ -409,15 +412,34 @@ document.addEventListener('DOMContentLoaded', () => {
     // Check URL parameters for Investigator Mode
     function checkURLParams() {
         const urlParams = new URLSearchParams(window.location.search);
-        const paramSubject = urlParams.get('subject');
-        const paramPrimary = urlParams.get('primary');
-        const paramHigher = urlParams.get('higher');
+        const paramC = urlParams.get('c');
+        
+        let paramSubject = urlParams.get('subject');
+        let paramPrimary = urlParams.get('primary');
+        let paramHigher = urlParams.get('higher');
+
+        // Parse Base64 configuration if present
+        if (paramC) {
+            try {
+                const decodedJson = decodeURIComponent(escape(atob(paramC)));
+                const config = JSON.parse(decodedJson);
+                paramSubject = config.s;
+                paramPrimary = config.p;
+                paramHigher = config.h;
+            } catch (e) {
+                console.error("Failed to parse base64 config", e);
+            }
+        }
 
         if (window.location.search) {
             isInvestigatorMode = true;
             subjectName = paramSubject || 'Japheth "JayOnChain" Adamu';
-            primarySchool = paramPrimary !== null ? paramPrimary : '';
-            higherSchool = paramHigher !== null ? paramHigher : '';
+            primarySchool = paramPrimary !== null && paramPrimary !== undefined ? paramPrimary : '';
+            higherSchool = paramHigher !== null && paramHigher !== undefined ? paramHigher : '';
+
+            // Show the main subtitle element in Investigator Mode
+            const subtitleEl = document.getElementById('main-subtitle-element');
+            if (subtitleEl) subtitleEl.classList.remove('hidden');
 
             // Extract short subject name
             const quoteMatch = subjectName.match(/["']([^"']+)["']/);
@@ -507,18 +529,45 @@ document.addEventListener('DOMContentLoaded', () => {
         textEl.innerHTML = text;
     }
 
+    // Global JSONP callback for is.gd link shortener
+    window.handleShortenedUrl = function(response) {
+        if (response.shorturl) {
+            const shareInput = document.getElementById('share-link-input');
+            if (shareInput) {
+                shareInput.value = response.shorturl;
+            }
+        }
+    };
+
     // Generate Shareable Link with Search Query Params
     function generateShareLink() {
         const baseUrl = window.location.origin + window.location.pathname;
         const queryParams = new URLSearchParams();
-        if (subjectName) queryParams.set('subject', subjectName);
-        if (primarySchool) queryParams.set('primary', primarySchool);
-        if (higherSchool) queryParams.set('higher', higherSchool);
         
-        const shareUrl = `${baseUrl}?${queryParams.toString()}`;
+        // Compile config into a compact object
+        const config = {
+            s: subjectName,
+            p: primarySchool,
+            h: higherSchool
+        };
+
+        try {
+            const jsonStr = JSON.stringify(config);
+            const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
+            queryParams.set('c', encoded);
+        } catch (e) {
+            console.error("Failed to encode link config", e);
+            if (subjectName) queryParams.set('subject', subjectName);
+            if (primarySchool) queryParams.set('primary', primarySchool);
+            if (higherSchool) queryParams.set('higher', higherSchool);
+        }
+        
+        const connector = baseUrl.endsWith('/') ? '' : '/';
+        const shareUrl = `${baseUrl}${connector}?${queryParams.toString()}`;
         
         const shareInput = document.getElementById('share-link-input');
         if (shareInput) {
+            // Set long URL as fallback instantly
             shareInput.value = shareUrl;
         }
 
@@ -526,6 +575,19 @@ document.addEventListener('DOMContentLoaded', () => {
         const sharePanel = document.getElementById('compiler-share-panel');
         if (sharePanel) {
             sharePanel.classList.remove('hidden');
+        }
+
+        // Automatically shorten the link client-side using is.gd JSONP API
+        try {
+            const existingScript = document.getElementById('isgd-shortener-script');
+            if (existingScript) existingScript.remove();
+
+            const script = document.createElement('script');
+            script.id = 'isgd-shortener-script';
+            script.src = `https://is.gd/create.php?format=json&url=${encodeURIComponent(shareUrl)}&callback=handleShortenedUrl`;
+            document.body.appendChild(script);
+        } catch (err) {
+            console.error("Link shortener error:", err);
         }
     }
 

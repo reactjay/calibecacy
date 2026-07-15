@@ -2000,10 +2000,12 @@ body {
 /* Print layout optimizations */
 @media print {
     body {
-        background: #fff !important;
-        color: #111827 !important;
+        background: #070913 !important;
+        color: var(--text-main) !important;
         padding: 0 !important;
         margin: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
     }
     
     /* Hide non-affidavit containers during printing */
@@ -2052,52 +2054,54 @@ body {
     }
 
     .affidavit-container {
-        background: #fff !important;
-        color: #111827 !important;
-        border: 2px solid #b89851 !important; /* Elegant gold print border */
-        box-shadow: none !important;
-        padding: 40px !important;
+        background: #0f1225 !important;
+        color: var(--text-main) !important;
+        border: 2px solid var(--gold) !important;
+        box-shadow: 0 0 30px rgba(212, 175, 55, 0.1) !important;
+        padding: 50px 40px !important;
         width: 100% !important;
         max-width: 650px !important;
         margin: 0 auto !important;
         page-break-inside: avoid !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
     }
     
     .affidavit-seal-watermark {
-        color: rgba(212, 175, 55, 0.05) !important;
+        color: rgba(255, 255, 255, 0.02) !important;
     }
     
     .affidavit-agency {
-        color: #b89851 !important;
+        color: var(--gold) !important;
     }
     
     .affidavit-doc-title {
-        color: #4b5563 !important;
+        color: var(--text-muted) !important;
     }
     
     .subject-highlight {
-        color: #111827 !important;
-        text-shadow: none !important;
+        color: var(--gold) !important;
+        text-shadow: 0 0 15px var(--gold-glow) !important;
     }
     
     .gold-text {
-        color: #b89851 !important;
+        color: var(--gold) !important;
     }
     
     .sig-line {
-        color: #111827 !important;
-        border-bottom-color: #9ca3af !important;
+        color: var(--text-main) !important;
+        border-bottom-color: rgba(255, 255, 255, 0.15) !important;
     }
     
     .signature-text {
-        color: #1e3a8a !important; /* blue pen ink style for signatures */
+        color: #c084fc !important; /* Purple signature ink */
     }
     
     .applied-stamp path {
-        stroke: #dc2626 !important; /* clean solid red ink stamp */
+        stroke: var(--seal-red) !important;
     }
     
     .applied-stamp text {
-        fill: #dc2626 !important;
+        fill: var(--seal-red) !important;
     }
 }
