@@ -1299,15 +1299,35 @@ body {
 
 /* --- 6. FINAL SECTION: OFFICIAL VERDICT --- */
 .affidavit-container {
-    padding: 50px 40px;
-    background: rgba(15, 21, 38, 0.6);
+    padding: 44px 56px;
+    background:
+        radial-gradient(circle at 50% 0%, rgba(124, 58, 237, 0.08), transparent 60%),
+        rgba(15, 21, 38, 0.72);
     border: 1px solid var(--gold-dim);
     border-radius: 12px;
     position: relative;
-    margin-bottom: 30px;
+    margin: 0 auto 30px;
+    width: 100%;
+    max-width: 860px;
+    min-height: 500px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
     box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7),
-                0 0 25px rgba(212, 175, 55, 0.05);
+                0 0 25px rgba(212, 175, 55, 0.05),
+                inset 0 0 0 1px rgba(212, 175, 55, 0.06);
     overflow: hidden;
+}
+
+/* Double-rule inner frame for the landscape certificate look */
+.affidavit-container::before {
+    content: "";
+    position: absolute;
+    inset: 12px;
+    border: 1px solid rgba(212, 175, 55, 0.28);
+    border-radius: 8px;
+    pointer-events: none;
+    z-index: 1;
 }
 
 .affidavit-seal-watermark {
@@ -1323,26 +1343,236 @@ body {
     user-select: none;
 }
 
+/* ===== Singleness Score Meter ===== */
+.score-block {
+    max-width: 300px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.score-readout {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    margin-bottom: 12px;
+}
+
+.score-percent {
+    font-family: var(--font-serif);
+    font-size: 52px;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--gold);
+    text-shadow: 0 0 18px rgba(212, 175, 55, 0.35);
+}
+
+.score-caption {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+}
+
+.score-bar-track {
+    width: 100%;
+    height: 10px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--card-border);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.score-bar-fill {
+    height: 100%;
+    width: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--gold), var(--purple));
+    box-shadow: 0 0 14px var(--purple-glow);
+    transition: width 0.15s linear;
+}
+
+.verdict-tier-badge {
+    display: inline-block;
+    margin-bottom: 16px;
+    padding: 6px 18px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid var(--gold-dim);
+    border-radius: 999px;
+    background: rgba(212, 175, 55, 0.06);
+}
+
+/* Capture mode — solid fills so html2canvas exports the name & score reliably */
+.capture-mode .subject-highlight {
+    background: none;
+    -webkit-text-fill-color: #f4d874;
+    color: #f4d874;
+    text-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+}
+
+.capture-mode .score-percent {
+    background: none;
+    -webkit-text-fill-color: var(--gold);
+    color: var(--gold);
+}
+
+/* ===== Most Wanted Leaderboard ===== */
+.most-wanted-panel {
+    padding: 26px 28px;
+    margin-bottom: 30px;
+}
+
+.most-wanted-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.most-wanted-header h3 {
+    font-family: var(--font-serif);
+    letter-spacing: 1px;
+}
+
+.btn-clear-mw {
+    background: transparent;
+    border: 1px solid var(--card-border);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 1px;
+    padding: 5px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: color 0.2s, border-color 0.2s;
+}
+
+.btn-clear-mw:hover {
+    color: var(--seal-red);
+    border-color: var(--seal-red);
+}
+
+.most-wanted-sub {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin: 6px 0 18px;
+}
+
+.most-wanted-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.mw-row {
+    display: grid;
+    grid-template-columns: 42px 1fr auto auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+}
+
+.mw-rank {
+    font-size: 18px;
+    text-align: center;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+}
+
+.mw-name {
+    font-weight: 700;
+    color: var(--text-main);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mw-tier {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+}
+
+.mw-score {
+    font-family: var(--font-serif);
+    font-weight: 900;
+    font-size: 18px;
+    color: var(--gold);
+}
+
+.mw-empty {
+    color: var(--text-muted);
+    font-style: italic;
+    padding: 10px 4px;
+}
+
+@media (max-width: 600px) {
+    .score-percent { font-size: 46px; }
+    .mw-row { grid-template-columns: 34px 1fr auto; }
+    .mw-tier { display: none; }
+}
+
 .affidavit-header {
     text-align: center;
-    margin-bottom: 35px;
+    margin-bottom: 0;
+    position: relative;
+    z-index: 2;
+}
+
+.affidavit-crest {
+    width: 52px;
+    height: 52px;
+    margin: 0 auto 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-family: var(--font-serif);
+    font-size: 22px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    color: var(--gold);
+    background: radial-gradient(circle at 35% 30%, rgba(212, 175, 55, 0.18), rgba(212, 175, 55, 0.02));
+    border: 2px solid var(--gold-dim);
+    box-shadow: 0 0 18px rgba(212, 175, 55, 0.25), inset 0 0 12px rgba(212, 175, 55, 0.1);
 }
 
 .affidavit-agency {
     font-family: var(--font-serif);
-    font-size: 16px;
-    letter-spacing: 3px;
+    font-size: 19px;
+    letter-spacing: 4px;
     color: var(--gold);
-    margin-bottom: 6px;
+    margin-bottom: 4px;
     text-shadow: 0 0 8px rgba(212, 175, 55, 0.2);
+}
+
+.affidavit-office {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+    text-transform: uppercase;
 }
 
 .affidavit-doc-title {
     font-family: var(--font-sans);
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 700;
-    letter-spacing: 4px;
-    color: var(--text-muted);
+    letter-spacing: 5px;
+    color: var(--text-main);
+    text-transform: uppercase;
+    margin-top: 14px;
 }
 
 .divider-line {
@@ -1354,35 +1584,128 @@ body {
 .affidavit-body {
     text-align: center;
     font-size: 14px;
-    line-height: 1.7;
+    line-height: 1.6;
     color: var(--text-main);
-    max-width: 580px;
-    margin: 0 auto 40px;
+    max-width: 640px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+}
+
+/* Landscape two-column body: declaration text | score meter */
+.cert-columns {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 16px 0;
+    text-align: left;
+}
+
+.cert-col-text {
+    flex: 1 1 55%;
+    padding-right: 30px;
+}
+
+.cert-col-score {
+    flex: 0 0 40%;
+    display: flex;
+    justify-content: center;
+    padding-left: 30px;
+    border-left: 1px solid rgba(212, 175, 55, 0.18);
 }
 
 .affidavit-body p {
     margin-bottom: 15px;
 }
 
+.cert-preamble {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 15px;
+    color: var(--text-muted);
+    margin-bottom: 8px !important;
+}
+
 .declaration-text {
     font-size: 13px;
     color: var(--text-muted);
+    line-height: 1.75;
 }
 
 .subject-highlight {
     font-family: var(--font-serif);
-    font-size: 28px;
-    font-weight: bold;
+    font-size: 40px;
+    font-weight: 900;
     letter-spacing: 1px;
-    color: #fff;
-    margin: 20px 0;
-    text-shadow: 0 0 15px rgba(255, 255, 255, 0.15);
+    line-height: 1.15;
+    color: #f4d874;
+    margin: 6px auto 22px;
+    padding-bottom: 16px;
+    max-width: 90%;
+    text-shadow: 0 0 22px rgba(212, 175, 55, 0.4);
+    border-bottom: 2px solid var(--gold-dim);
 }
 
 .declaration-conclusion {
     font-size: 14px;
     font-weight: 400;
+    font-style: italic;
     line-height: 1.8;
+    color: var(--text-main);
+}
+
+/* Decorative certificate corner flourishes */
+.affidavit-corner {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    border-color: var(--gold-dim);
+    border-style: solid;
+    border-width: 0;
+    pointer-events: none;
+    z-index: 4;
+}
+.affidavit-corner.tl { top: 14px; left: 14px; border-top-width: 2px; border-left-width: 2px; }
+.affidavit-corner.tr { top: 14px; right: 14px; border-top-width: 2px; border-right-width: 2px; }
+.affidavit-corner.bl { bottom: 14px; left: 14px; border-bottom-width: 2px; border-left-width: 2px; }
+.affidavit-corner.br { bottom: 14px; right: 14px; border-bottom-width: 2px; border-right-width: 2px; }
+
+/* Official issuance details row */
+.cert-meta-row {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px 40px;
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.08);
+}
+
+.cert-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 110px;
+}
+
+.cert-meta-label {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.cert-meta-value {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--gold);
+}
+
+.cert-status-verified {
+    color: #4ade80 !important;
 }
 
 /* Custom Interactive Stamp styles */
@@ -1412,9 +1735,12 @@ body {
     display: flex;
     justify-content: space-between;
     border-top: 1px solid rgba(255, 255, 255, 0.05);
-    padding-top: 25px;
-    max-width: 580px;
+    padding-top: 22px;
+    width: 100%;
+    max-width: 620px;
     margin: 0 auto;
+    position: relative;
+    z-index: 2;
 }
 
 .signature-block {
@@ -1535,6 +1861,78 @@ body {
     margin-top: 8px;
     text-shadow: 0 0 8px rgba(52, 211, 153, 0.3);
     animation: fadeIn 0.3s ease-out;
+}
+
+/* Social share buttons */
+.share-socials {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.1);
+}
+
+.share-socials-label {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+}
+
+.share-btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.btn-social {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.04);
+    color: #f5f5f5;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.btn-social svg { flex-shrink: 0; }
+
+.btn-social:hover {
+    transform: translateY(-2px);
+}
+
+.btn-social-whatsapp:hover {
+    background: rgba(37, 211, 102, 0.15);
+    border-color: #25d366;
+    box-shadow: 0 4px 14px rgba(37, 211, 102, 0.25);
+    color: #25d366;
+}
+
+.btn-social-twitter:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: #fff;
+    box-shadow: 0 4px 14px rgba(255, 255, 255, 0.15);
+}
+
+.btn-social-facebook:hover {
+    background: rgba(24, 119, 242, 0.15);
+    border-color: #1877f2;
+    box-shadow: 0 4px 14px rgba(24, 119, 242, 0.25);
+    color: #4a94ff;
+}
+
+.btn-social-native:hover {
+    background: var(--purple-glow);
+    border-color: var(--purple);
+    box-shadow: 0 4px 14px var(--purple-glow);
+    color: var(--purple);
 }
 
 
@@ -1978,12 +2376,47 @@ body {
     }
 
     .affidavit-container {
-        padding: 30px 15px;
+        padding: 30px 20px;
+        aspect-ratio: auto;
+    }
+
+    .affidavit-container::before {
+        inset: 8px;
+    }
+
+    .cert-columns {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .cert-col-text {
+        padding-right: 0;
+        margin-bottom: 22px;
+    }
+
+    .cert-col-score {
+        padding-left: 0;
+        border-left: none;
+        border-top: 1px solid rgba(212, 175, 55, 0.18);
+        padding-top: 20px;
+        width: 100%;
     }
 
     .subject-highlight {
-        font-size: 20px;
+        font-size: 26px;
         word-break: break-word;
+    }
+
+    .score-percent {
+        font-size: 44px;
+    }
+
+    .cert-meta-row {
+        gap: 12px 22px;
+    }
+
+    .cert-meta-item {
+        min-width: 90px;
     }
 
     .affidavit-signatures {
@@ -1999,6 +2432,11 @@ body {
 
 /* Print layout optimizations */
 @media print {
+    @page {
+        size: A4 landscape;
+        margin: 12mm;
+    }
+
     body {
         background: #070913 !important;
         color: var(--text-main) !important;
@@ -2058,9 +2496,11 @@ body {
         color: var(--text-main) !important;
         border: 2px solid var(--gold) !important;
         box-shadow: 0 0 30px rgba(212, 175, 55, 0.1) !important;
-        padding: 50px 40px !important;
+        padding: 40px 56px !important;
         width: 100% !important;
-        max-width: 650px !important;
+        max-width: 100% !important;
+        aspect-ratio: auto !important;
+        min-height: 165mm !important;
         margin: 0 auto !important;
         page-break-inside: avoid !important;
         -webkit-print-color-adjust: exact !important;
@@ -2081,11 +2521,45 @@ body {
     
     .subject-highlight {
         color: var(--gold) !important;
+        -webkit-text-fill-color: var(--gold) !important;
+        background: none !important;
         text-shadow: 0 0 15px var(--gold-glow) !important;
+        border-bottom-color: var(--gold-dim) !important;
     }
-    
+
     .gold-text {
         color: var(--gold) !important;
+    }
+
+    .affidavit-crest {
+        color: var(--gold) !important;
+        border-color: var(--gold) !important;
+    }
+
+    .affidavit-office,
+    .score-caption,
+    .cert-meta-label {
+        color: var(--text-muted) !important;
+    }
+
+    .score-percent {
+        color: var(--gold) !important;
+        -webkit-text-fill-color: var(--gold) !important;
+        background: none !important;
+    }
+
+    .verdict-tier-badge,
+    .cert-meta-value {
+        color: var(--gold) !important;
+        border-color: var(--gold-dim) !important;
+    }
+
+    .cert-status-verified {
+        color: #16a34a !important;
+    }
+
+    .affidavit-corner {
+        border-color: var(--gold-dim) !important;
     }
     
     .sig-line {

@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let foodCount = 52410; // Base number
     let hasStamped = false;
     let isInvestigatorMode = false;
+    let currentCaseId = '';
     
     // Dynamic dossier settings
     let subjectName = 'Japheth "JayOnChain" Adamu';
@@ -155,6 +156,30 @@ document.addEventListener('DOMContentLoaded', () => {
             noiseGain.connect(this.ctx.destination);
             noise.start();
         }
+
+        playFanfare() {
+            if (this.muted) return;
+            this.init();
+            if (this.ctx.state === 'suspended') this.ctx.resume();
+
+            // Ascending arpeggio: a little triumphant "case closed" flourish
+            const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6
+            const step = 0.11;
+            notes.forEach((freq, i) => {
+                const t = this.ctx.currentTime + i * step;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, t);
+                gain.gain.setValueAtTime(0.001, t);
+                gain.gain.linearRampToValueAtTime(0.12, t + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(t);
+                osc.stop(t + 0.3);
+            });
+        }
     }
 
     const audioPack = new SyntheticAudioPack();
@@ -201,6 +226,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Setup Chapter V Print certificate
     setupPrintAction();
+    setupDownloadAction();
+
+    // Setup Most Wanted leaderboard
+    setupMostWanted();
 
     // Toggle mute switch
     const btnToggleAudio = document.getElementById('btn-toggle-audio');
@@ -243,6 +272,60 @@ document.addEventListener('DOMContentLoaded', () => {
                         setTimeout(() => toast.classList.add('hidden'), 3000);
                     }
                 });
+            }
+        });
+    }
+
+    // Social Share Buttons
+    function getShareUrl() {
+        const shareInput = document.getElementById('share-link-input');
+        return (shareInput && shareInput.value) ? shareInput.value : window.location.href;
+    }
+
+    function getShareText() {
+        const who = subjectShort || subjectName || 'this person';
+        const score = computeSinglenessScore(subjectName);
+        const tier = getVerdictTier(score);
+        return `🕵️ Global Bureau of Celibacy don rate ${who}: ${score}% ${tier.label}. Abeg help confirm — dem dey single or dem dey lie? Check the evidence:`;
+    }
+
+    const btnShareWhatsapp = document.getElementById('btn-share-whatsapp');
+    if (btnShareWhatsapp) {
+        btnShareWhatsapp.addEventListener('click', () => {
+            const url = `https://wa.me/?text=${encodeURIComponent(getShareText() + ' ' + getShareUrl())}`;
+            window.open(url, '_blank', 'noopener,noreferrer');
+        });
+    }
+
+    const btnShareTwitter = document.getElementById('btn-share-twitter');
+    if (btnShareTwitter) {
+        btnShareTwitter.addEventListener('click', () => {
+            const url = `https://twitter.com/intent/tweet?text=${encodeURIComponent(getShareText())}&url=${encodeURIComponent(getShareUrl())}`;
+            window.open(url, '_blank', 'noopener,noreferrer');
+        });
+    }
+
+    const btnShareFacebook = document.getElementById('btn-share-facebook');
+    if (btnShareFacebook) {
+        btnShareFacebook.addEventListener('click', () => {
+            const url = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(getShareUrl())}&quote=${encodeURIComponent(getShareText())}`;
+            window.open(url, '_blank', 'noopener,noreferrer');
+        });
+    }
+
+    // Native mobile share sheet (Web Share API) — only shown when supported
+    const btnShareNative = document.getElementById('btn-share-native');
+    if (btnShareNative && navigator.share) {
+        btnShareNative.classList.remove('hidden');
+        btnShareNative.addEventListener('click', async () => {
+            try {
+                await navigator.share({
+                    title: 'The Single Files',
+                    text: getShareText(),
+                    url: getShareUrl()
+                });
+            } catch (err) {
+                // user cancelled or share failed — no action needed
             }
         });
     }
@@ -348,7 +431,19 @@ document.addEventListener('DOMContentLoaded', () => {
             segment += hex.charAt(Math.floor(Math.random() * hex.length));
         }
         const year = new Date().getFullYear();
-        caseIdValue.textContent = `GBC-${year}-${segment}`;
+        currentCaseId = `GBC-${year}-${segment}`;
+        caseIdValue.textContent = currentCaseId;
+
+        // Mirror onto the certificate + set the issue date
+        const certNumEl = document.getElementById('cert-number');
+        if (certNumEl) certNumEl.textContent = currentCaseId;
+
+        const certDateEl = document.getElementById('cert-date');
+        if (certDateEl) {
+            certDateEl.textContent = new Date().toLocaleDateString('en-GB', {
+                day: '2-digit', month: 'short', year: 'numeric'
+            });
+        }
     }
 
     // Authorize Investigator
@@ -406,6 +501,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('btn-stamp-action').removeAttribute('disabled');
         document.getElementById('btn-appeal-action').removeAttribute('disabled');
         document.getElementById('btn-print-action').removeAttribute('disabled');
+        document.getElementById('btn-download-action').removeAttribute('disabled');
         document.getElementById('investigator-signature-display').textContent = investigatorName;
     }
 
@@ -458,9 +554,9 @@ document.addEventListener('DOMContentLoaded', () => {
             document.querySelector('.config-grid').style.gridTemplateColumns = '1fr';
 
             // Adjust headers for Investigator Mode
-            document.getElementById('auth-card-title').textContent = 'Investigator Authorization';
-            document.getElementById('auth-card-desc').innerHTML = `You have been assigned to audit the case file of <strong>${subjectName}</strong>. Enter your credentials to begin.`;
-            btnAuthorize.textContent = 'AUTHORIZE & BEGIN AUDIT';
+            document.getElementById('auth-card-title').textContent = 'Investigator, Sign In';
+            document.getElementById('auth-card-desc').innerHTML = `Dem give you the file of <strong>${subjectName}</strong> make you check am. Put your name make we start.`;
+            btnAuthorize.textContent = 'OPEN THE FILE, START AUDIT';
 
             // Populate all labels immediately
             updatePlaceholders();
@@ -470,10 +566,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // Update variables dynamically in document placeholders
     function updatePlaceholders() {
         document.querySelectorAll('.subject-placeholder').forEach(el => {
-            el.textContent = subjectName || '[No Subject]';
+            el.textContent = subjectName || '[No Name]';
         });
         document.querySelectorAll('.subject-short-placeholder').forEach(el => {
-            el.textContent = subjectShort || 'Subject';
+            el.textContent = subjectShort || 'The Person';
         });
         document.querySelectorAll('.primary-school-placeholder').forEach(el => {
             el.textContent = primarySchool || '[N/A]';
@@ -481,6 +577,9 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('.higher-school-placeholder').forEach(el => {
             el.textContent = higherSchool || '[N/A]';
         });
+
+        // Seed the score meter / tier / conclusion for the current subject (no animation yet)
+        renderScoreMeter(false);
 
         applyDynamicVisibility();
     }
@@ -515,17 +614,17 @@ document.addEventListener('DOMContentLoaded', () => {
         const textEl = document.getElementById('affidavit-declaration-text');
         if (!textEl) return;
 
-        let text = 'Having analyzed ';
+        let text = 'After we check ';
         if (primarySchool && higherSchool) {
-            text += `all primary school data from <strong class="gold-text">${primarySchool}</strong>, secondary school behavioral logs, and <strong class="gold-text">${higherSchool}</strong> records`;
+            text += `all primary school data from <strong class="gold-text">${primarySchool}</strong>, secondary school record, and <strong class="gold-text">${higherSchool}</strong> file`;
         } else if (primarySchool) {
-            text += `all primary school data from <strong class="gold-text">${primarySchool}</strong> and secondary school behavioral logs`;
+            text += `all primary school data from <strong class="gold-text">${primarySchool}</strong> and secondary school record`;
         } else if (higherSchool) {
-            text += `all secondary school behavioral logs and <strong class="gold-text">${higherSchool}</strong> records`;
+            text += `all secondary school record and <strong class="gold-text">${higherSchool}</strong> file`;
         } else {
-            text += `all secondary school behavioral logs`;
+            text += `all secondary school record`;
         }
-        text += ', the Bureau hereby verifies that:';
+        text += ', the Bureau confirm say:';
         textEl.innerHTML = text;
     }
 
@@ -627,6 +726,10 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
             stopFoodCounter();
         }
+
+        if (targetId === 'verdict') {
+            renderScoreMeter(true);
+        }
     }
 
     // Chapter II Engine Simulator Logs
@@ -636,28 +739,28 @@ document.addEventListener('DOMContentLoaded', () => {
         
         const logsData = {
             pencil: [
-                { type: 'action', text: '[EVENT] Female classmate requested carbon writing implement.' },
-                { type: 'system', text: '[PROCESSING] Calculating proximity risk index...' },
-                { type: 'system', text: '[DEFENSE ACTIVE] Hand-off executed with 1.5m arm-extension buffer.' },
-                { type: 'success', text: '[OUTCOME] Pencil swapped. Zero eye contact achieved. Status: Safe.' }
+                { type: 'action', text: '[EVENT] Girl for class wan borrow pencil.' },
+                { type: 'system', text: '[PROCESSING] E dey calculate how near she dey...' },
+                { type: 'system', text: '[DEFENSE ON] E stretch hand far far give am the pencil.' },
+                { type: 'success', text: '[RESULT] Pencil don change hand. Eye no meet. Status: Safe.' }
             ],
             crush: [
-                { type: 'action', text: '[EVENT] Direct interrogation: "Who is your crush?"' },
-                { type: 'system', text: '[THREAT DETECTED] High vulnerability scenario. Emotional exposure possible.' },
-                { type: 'system', text: '[COUNTER-TACTIC] Deploying non-romantic entity defense.' },
-                { type: 'success', text: '[OUTCOME] Answer submitted: "Optimus Prime". Inquiry terminated. Status: Safe.' }
+                { type: 'action', text: '[EVENT] Person ask am: "Who you like?"' },
+                { type: 'system', text: '[DANGER] Serious matter. Im mind fit open.' },
+                { type: 'system', text: '[PLAN] E don ready one funny answer.' },
+                { type: 'success', text: '[RESULT] E talk "Optimus Prime". Matter close. Status: Safe.' }
             ],
             partner: [
-                { type: 'action', text: '[EVENT] Seating placement adjacent to female colleague.' },
-                { type: 'system', text: '[COGNITIVE DEFENSE] Constructing physical boundary metrics.' },
-                { type: 'system', text: '[BARRIER] Placed 3 heavy chemistry textbooks in partition zone.' },
-                { type: 'success', text: '[OUTCOME] Area secured. Discussion limited to Calculus formulas. Status: Safe.' }
+                { type: 'action', text: '[EVENT] Dem sit am near one girl.' },
+                { type: 'system', text: '[DEFENSE] E dey build boundary for mind.' },
+                { type: 'system', text: '[WALL] E arrange 3 fat chemistry textbook for middle.' },
+                { type: 'success', text: '[RESULT] Space secure. Na only Calculus dem talk. Status: Safe.' }
             ],
             valentines: [
-                { type: 'action', text: '[EVENT] Annual greeting card exchange event detected.' },
-                { type: 'system', text: '[DEFENSIVE PATROL] Initiating tactical retreat protocols.' },
-                { type: 'system', text: '[ACTIONS] Closed window blinds, launched Minecraft server for 14 hours.' },
-                { type: 'success', text: '[OUTCOME] Absolute containment. Consumed 1 box of sweet biscuits. Status: Safe.' }
+                { type: 'action', text: '[EVENT] Val Day card exchange don start.' },
+                { type: 'system', text: '[PATROL] E don begin plan how to run.' },
+                { type: 'system', text: '[ACTION] E close curtain, play Minecraft for 14 hours.' },
+                { type: 'success', text: '[RESULT] E lock imself inside. Chop one full pack biscuit. Status: Safe.' }
             ]
         };
 
@@ -744,62 +847,62 @@ document.addEventListener('DOMContentLoaded', () => {
     function setupFlirtSimulator() {
         const scenarios = {
             1: {
-                prompt: "A classmate says: \"It's really cold today, I wish I had a jacket.\"",
+                prompt: "One classmate talk: \"Cold dey catch me today, I for get jacket.\"",
                 options: [
                     {
-                        text: "Hand over jacket silently and stand in freezing wind.",
-                        reply: "*hands over jacket silently, turns around, and stands in the freezing wind*",
-                        report: "CRITICAL FAILURE. Subject physical hand-off completed, but verbal exchange index was 0. Subject caught a mild cold and spent the weekend drinking warm lemon water alone. No romance detected."
+                        text: "Give am jacket quiet quiet, stand for cold.",
+                        reply: "*e give am the jacket, turn back, stand for the cold breeze*",
+                        report: "BIG FAIL. E give the jacket but e no talk one word. E come catch small cold, spend weekend dey drink hot lemon water alone. No love."
                     },
                     {
-                        text: "Explain thermodynamics and heat conservation.",
-                        reply: "According to thermodynamics, shivering is your body's motor response to generate kinetic warmth. You should have worn a thicker sweater.",
-                        report: "TECHNICAL INTERRUPT. Subject spent 12 minutes explaining convective heat transfer coefficients. The conversation died. Subject returned to default single state."
+                        text: "Start to explain how body dey warm.",
+                        reply: "Na your body dey shake to make heat by itself. You for wear thick sweater na.",
+                        report: "GRAMMAR PROBLEM. E waste 12 minutes dey teach science of heat. The gist die. E return back to single mode."
                     },
                     {
-                        text: "Agree and propose immediate departure.",
-                        reply: "Same. My hands are frozen. I'm going home to sleep under three blankets. See you tomorrow.",
-                        report: "TACTICAL EXIT. Subject exited the coordinate range immediately. No further conversational handshake established. Singleness maintained."
+                        text: "Agree and comot sharp sharp.",
+                        reply: "Same o. My hand don freeze. I dey go house go sleep under three blanket. See you tomorrow.",
+                        report: "SHARP EXIT. E comot the area sharp sharp. No gist continue. Still single."
                     }
                 ]
             },
             2: {
-                prompt: "A colleague messages: \"What are you doing this weekend? I'm free.\"",
+                prompt: "One colleague message am: \"Wetin you dey do this weekend? I free.\"",
                 options: [
                     {
-                        text: "Declare detailed hardware maintenance.",
-                        reply: "I am taking apart my mechanical keyboard to lubricate the stabilizers and refactor CSS on my repository.",
-                        report: "DEFAULT SYSTEM RESTORE. Keyboard is dust-free. Code is clean. Social engagement level: 0.0%. Subject spent weekend in absolute isolation."
+                        text: "Talk say na keyboard e wan repair.",
+                        reply: "I wan open my keyboard, oil the switch, and clean up CSS for my repo.",
+                        report: "BACK TO DEFAULT. Keyboard clean. Code clean. People level: 0.0%. E spend the weekend alone."
                     },
                     {
-                        text: "Propose high-stress strategy board match.",
-                        reply: "Nothing. We can play a 10-minute blitz match on chess.com. I'll send the lobby link, I get white pieces.",
-                        report: "COGNITIVE STALL. Interlocutor did not understand chess openings. Game was not initialized. Subject spent weekend studying the Sicilian Defense."
+                        text: "Propose to play chess.",
+                        reply: "Nothing. We fit play 10-minute chess for chess.com. I go send lobby link, I dey use white.",
+                        report: "MATTER STALL. The person no sabi chess. Game no start. E spend weekend dey study Sicilian Defense."
                     },
                     {
-                        text: "Acknowledge availability and close contact.",
-                        reply: "Nice! Enjoy your free time. Make sure you get enough rest.",
-                        report: "COMMUNICATION TERMINATED. Subject went offline to watch video essays. Signal completely lost. Romance index: 0.0."
+                        text: "Acknowledge and close the chat.",
+                        reply: "Nice! Enjoy your free time. Make sure say you rest well.",
+                        report: "CHAT DONE. E go offline go watch video essay. Signal lost finish. Love index: 0.0."
                     }
                 ]
             },
             3: {
-                prompt: "Classmate states: \"You look really nice today, did you do something to your hair?\"",
+                prompt: "Classmate talk: \"You fine today o, you do something to your hair?\"",
                 options: [
                     {
-                        text: "Suspicion and hygiene denial.",
-                        reply: "No, I just forgot to wash it this morning. Is there dirt visible on it?",
-                        report: "DEFENSIVE DEFLECT. Subject interpreted aesthetic praise as a hygiene failure audit. Dialogue stalled instantly."
+                        text: "Suspect am, deny hygiene.",
+                        reply: "No o, na wash I forget to wash am this morning. Dirt dey show for am?",
+                        report: "WRONG TURN. E take the praise as say dem dey check whether e wash head. The gist die sharp sharp."
                     },
                     {
-                        text: "Provide statistical geometry breakdown.",
-                        reply: "The follicle geometry is identical to the past 74 days. It is statistically highly improbable that you noticed a structural alteration.",
-                        report: "ANALYTICAL FAILURE. Interlocutor ceased chatting. Subject logged out and returned to refactoring database queries."
+                        text: "Give am mathematics of hair.",
+                        reply: "This hair be the same since past 74 days. E hard make you notice any change.",
+                        report: "TOO MUCH ANALYSIS. The person stop to chat. E log out go continue im database work."
                     },
                     {
-                        text: "Attribute physical properties to aerodynamics.",
-                        reply: "The wind velocity was quite high on the way to the building. Must be wind resistance shaping it.",
-                        report: "OUTCOME: NEUTRAL. Subject attributed personal appearance entirely to external fluid dynamics. Zero flirtatious response registered."
+                        text: "Blame the wind.",
+                        reply: "Na the wind wey blow me for road. Na breeze arrange the hair like this.",
+                        report: "RESULT: NEUTRAL. E give the wind full credit for im look. Zero toasting energy show."
                     }
                 ]
             }
@@ -823,10 +926,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 const data = scenarios[scNum];
 
                 // Load prompt
-                simPrompt.textContent = `Scenario Prompt: "${data.prompt}"`;
+                simPrompt.textContent = `Test Gist: "${data.prompt}"`;
                 
                 // Clear feed & outcome
-                simFeedback.innerHTML = '<div class="placeholder-text">Waiting for subject action selection...</div>';
+                simFeedback.innerHTML = '<div class="placeholder-text">Pick wetin e go do...</div>';
                 simOutcome.classList.add('hidden');
 
                 // Render options
@@ -849,14 +952,151 @@ document.addEventListener('DOMContentLoaded', () => {
             // Render dialog bubbles
             simFeedback.innerHTML = `
                 <div class="feedback-dialog">
-                    <div class="bubble crush-prompt"><strong>Investigator / Target:</strong> "${promptText}"</div>
-                    <div class="bubble subject-reply"><strong>Subject (${subjectShort}):</strong> "${replyText}"</div>
+                    <div class="bubble crush-prompt"><strong>The Person:</strong> "${promptText}"</div>
+                    <div class="bubble subject-reply"><strong>Am (${subjectShort}):</strong> "${replyText}"</div>
                 </div>
             `;
 
             // Render lab outcome report
             simOutcomeText.textContent = reportText;
             simOutcome.classList.remove('hidden');
+        }
+    }
+
+    // ===== Singleness Score, Verdict Tiers & Most Wanted Leaderboard =====
+
+    // Stable string hash so the same name always yields the same numbers
+    function hashString(str) {
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) {
+            h ^= str.charCodeAt(i);
+            h = Math.imul(h, 16777619);
+        }
+        return Math.abs(h >>> 0);
+    }
+
+    // Deterministic "Certified Single" score in the 87–99 range, seeded by name
+    function computeSinglenessScore(name) {
+        const seed = hashString((name || 'unknown').toLowerCase().trim());
+        return 87 + (seed % 13); // 87..99
+    }
+
+    // Map a score to a bragging-rights tier
+    function getVerdictTier(score) {
+        if (score >= 97) return { label: 'UNTOUCHABLE', level: 'Legendary' };
+        if (score >= 93) return { label: 'CHRONICALLY SINGLE', level: 'Elite' };
+        return { label: 'CERTIFIED SINGLE', level: 'Confirmed' };
+    }
+
+    // Rotating closing lines, stable per subject
+    const CONCLUSION_LINES = [
+        'This certified subject don dey single from day one till now. No break, no ex, no hidden bae anywhere.',
+        'The Bureau confirm say this one never hold hand, never send love text. The record clean pass hospital floor.',
+        'This subject dey collect "we fit be friends" since primary school. Solid single streak, no dulling.',
+        'Relationship history: 404 Not Found. This subject get PhD for dodging toaster since primary school.'
+    ];
+    function getConclusionLine(name) {
+        const seed = hashString((name || 'unknown').toLowerCase().trim());
+        return CONCLUSION_LINES[seed % CONCLUSION_LINES.length];
+    }
+
+    // Render the score meter + tier badge into the affidavit and animate it
+    function renderScoreMeter(animate) {
+        const score = computeSinglenessScore(subjectName);
+        const tier = getVerdictTier(score);
+
+        const pctEl = document.getElementById('score-percent');
+        const barEl = document.getElementById('score-bar-fill');
+        const tierEl = document.getElementById('verdict-tier-badge');
+        const concEl = document.querySelector('.declaration-conclusion');
+        if (!pctEl || !barEl || !tierEl) return;
+
+        tierEl.textContent = `${tier.label} · ${tier.level}`;
+        if (concEl) concEl.textContent = getConclusionLine(subjectName);
+
+        if (!animate) {
+            pctEl.textContent = `${score}%`;
+            barEl.style.width = `${score}%`;
+            return;
+        }
+
+        // Count-up animation
+        barEl.style.width = '0%';
+        const duration = 1100;
+        const start = performance.now();
+        function tick(now) {
+            const t = Math.min(1, (now - start) / duration);
+            const eased = 1 - Math.pow(1 - t, 3);
+            const val = Math.round(eased * score);
+            pctEl.textContent = `${val}%`;
+            barEl.style.width = `${eased * score}%`;
+            if (t < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+    }
+
+    // ----- Most Wanted leaderboard (per-browser, localStorage) -----
+    const MOST_WANTED_KEY = 'gbc_most_wanted';
+
+    function readMostWanted() {
+        try {
+            const raw = localStorage.getItem(MOST_WANTED_KEY);
+            const arr = raw ? JSON.parse(raw) : [];
+            return Array.isArray(arr) ? arr : [];
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function saveToMostWanted(entry) {
+        try {
+            let list = readMostWanted();
+            // De-dupe by name (case-insensitive), newest score wins
+            list = list.filter(e => (e.name || '').toLowerCase() !== (entry.name || '').toLowerCase());
+            list.push(entry);
+            list.sort((a, b) => b.score - a.score);
+            list = list.slice(0, 8);
+            localStorage.setItem(MOST_WANTED_KEY, JSON.stringify(list));
+        } catch (e) {
+            // localStorage unavailable (private mode / disabled) — fail silently
+        }
+    }
+
+    function renderMostWanted() {
+        const listEl = document.getElementById('most-wanted-list');
+        if (!listEl) return;
+        const list = readMostWanted();
+
+        if (!list.length) {
+            listEl.innerHTML = '<li class="mw-empty">No files closed yet. Be the first wey go stamp am.</li>';
+            return;
+        }
+
+        const medals = ['🥇', '🥈', '🥉'];
+        listEl.innerHTML = list.map((e, i) => `
+            <li class="mw-row">
+                <span class="mw-rank">${medals[i] || '#' + (i + 1)}</span>
+                <span class="mw-name">${escapeHtml(e.short || e.name || 'Unknown')}</span>
+                <span class="mw-tier">${escapeHtml(e.tier || '')}</span>
+                <span class="mw-score">${e.score}%</span>
+            </li>
+        `).join('');
+    }
+
+    function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str == null ? '' : String(str);
+        return div.innerHTML;
+    }
+
+    function setupMostWanted() {
+        renderMostWanted();
+        const btnClear = document.getElementById('btn-clear-most-wanted');
+        if (btnClear) {
+            btnClear.addEventListener('click', () => {
+                try { localStorage.removeItem(MOST_WANTED_KEY); } catch (e) {}
+                renderMostWanted();
+            });
         }
     }
 
@@ -871,11 +1111,18 @@ document.addEventListener('DOMContentLoaded', () => {
 
             hasStamped = true;
             btnStamp.setAttribute('disabled', 'true');
-            btnStamp.textContent = 'DOCUMENT CERTIFIED';
+            btnStamp.textContent = 'DOCUMENT DON STAMP';
             
             // Update Case status
-            caseStatusEl.textContent = 'VERIFIED SINGLE';
+            caseStatusEl.textContent = 'CONFIRM SINGLE';
             caseStatusEl.className = 'meta-value status-resolved';
+
+            // Flip the certificate status to sealed/verified
+            const certStatusEl = document.getElementById('cert-status');
+            if (certStatusEl) {
+                certStatusEl.textContent = 'VERIFIED & SEALED';
+                certStatusEl.classList.add('cert-status-verified');
+            }
 
             // Create stamp SVG overlay
             const stampContainer = document.createElement('div');
@@ -903,12 +1150,98 @@ document.addEventListener('DOMContentLoaded', () => {
             
             stampTargetZone.appendChild(stampContainer);
 
-            // Play satisfying stamp impact sound
+            // Play satisfying stamp impact sound, then a triumphant flourish
             audioPack.playStamp();
+            setTimeout(() => audioPack.playFanfare(), 180);
 
             // Audio synthesis / visual impact shake
             triggerImpactShake();
+
+            // Celebration burst when the verdict lands
+            launchConfetti();
+
+            // Haptic pop on supported mobile devices (no-op elsewhere)
+            if (navigator.vibrate) navigator.vibrate([40, 30, 60]);
+
+            // Record this closed case in the local Most Wanted board
+            const score = computeSinglenessScore(subjectName);
+            const tier = getVerdictTier(score);
+            saveToMostWanted({
+                name: subjectName,
+                short: subjectShort,
+                score: score,
+                tier: tier.label,
+                date: Date.now()
+            });
+            renderMostWanted();
         });
+    }
+
+    // Lightweight self-contained confetti (no dependencies), matched to the palette
+    function launchConfetti() {
+        const colors = ['#d4af37', '#a855f7', '#9e1d1d', '#f4d874', '#cbb7ef'];
+        const canvas = document.createElement('canvas');
+        canvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999;';
+        document.body.appendChild(canvas);
+        const ctx = canvas.getContext('2d');
+
+        const dpr = window.devicePixelRatio || 1;
+        function resize() {
+            canvas.width = window.innerWidth * dpr;
+            canvas.height = window.innerHeight * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        resize();
+
+        const W = window.innerWidth;
+        const count = W < 600 ? 90 : 160;
+        const pieces = [];
+        for (let i = 0; i < count; i++) {
+            pieces.push({
+                x: W / 2 + (Math.random() - 0.5) * 220,
+                y: window.innerHeight * 0.42,
+                vx: (Math.random() - 0.5) * 12,
+                vy: Math.random() * -14 - 5,
+                size: Math.random() * 7 + 4,
+                color: colors[(Math.random() * colors.length) | 0],
+                rot: Math.random() * Math.PI,
+                vr: (Math.random() - 0.5) * 0.3,
+                life: 1
+            });
+        }
+
+        const gravity = 0.32;
+        const start = performance.now();
+        const duration = 2600;
+
+        function frame(now) {
+            const elapsed = now - start;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            pieces.forEach(p => {
+                p.vy += gravity;
+                p.vx *= 0.99;
+                p.x += p.vx;
+                p.y += p.vy;
+                p.rot += p.vr;
+                if (elapsed > duration - 700) p.life = Math.max(0, (duration - elapsed) / 700);
+
+                ctx.save();
+                ctx.globalAlpha = p.life;
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rot);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                ctx.restore();
+            });
+
+            if (elapsed < duration) {
+                requestAnimationFrame(frame);
+            } else {
+                canvas.remove();
+            }
+        }
+        window.addEventListener('resize', resize);
+        requestAnimationFrame(frame);
     }
 
     function triggerImpactShake() {
@@ -1049,7 +1382,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (isScanning) return;
                 
                 isScanning = true;
-                statusText.textContent = 'SCANNING SUBJECT BIOMETRICS...';
+                statusText.textContent = 'WE DEY SCAN AM...';
                 statusText.className = 'poly-status scanning';
                 reportCard.classList.add('hidden');
 
@@ -1066,7 +1399,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 setTimeout(() => {
                     clearInterval(beepInterval);
                     isScanning = false;
-                    statusText.textContent = 'SCAN COMPLETE - FINDINGS LOGGED';
+                    statusText.textContent = 'SCAN DON FINISH - WE DON LOG AM';
                     statusText.className = 'poly-status finished';
                     audioPack.playBeep(440, 0.12);
                     setTimeout(() => audioPack.playBeep(880, 0.25), 100);
@@ -1074,11 +1407,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     const queryType = btn.getAttribute('data-query');
                     let feedback = '';
                     if (queryType === 'history') {
-                        feedback = `BIOMETRIC INTEGRITY: 100%. No signals of romantic historical variables. Heart rate only spikes when subject consumes excessive carbohydrates or refactors database loops. Verdict: Firmly Single.`;
+                        feedback = `BODY CHECK: 100%. No sign of any old love matter. Im heart only dey jump when e chop too much carbs or dey code. Verdict: E dey single well well.`;
                     } else if (queryType === 'crush') {
-                        feedback = `CRUSH ANOMALY DETECTED: Stress response flagged during visual focus on Investigator ${investigatorName}. However, subject's verbal default remains locked to: "I am fine. No anomalies to log." Verdict: Safe.`;
+                        feedback = `SMALL CRUSH DEY: Body react when e look Investigator ${investigatorName}. But im mouth still lock for: "I dey fine. Nothing dey happen." Verdict: Safe.`;
                     } else if (queryType === 'excuses') {
-                        feedback = `AUDIT RESULT: VERIFIED. Excuse integrity has been verified. Priority ratios: CSS refactoring = 75%, Cooking Indomie = 20%, Social networking = 5%. No deceptive deviations found.`;
+                        feedback = `RESULT: TRUE. Im excuse na correct. Time sharing: CSS = 75%, Indomie = 20%, People = 5%. No lie anywhere.`;
                     }
                     reportText.textContent = feedback;
                     reportCard.classList.remove('hidden');
@@ -1107,7 +1440,7 @@ document.addEventListener('DOMContentLoaded', () => {
             audioPack.playBeep(880, 0.3);
 
             // Pre-composed WhatsApp dinner cross-examination request
-            const whatsappMsg = `Hi ${subjectShort}, I am officially filing a GBC Case Appeal. We need a manual cross-examination audit session (dinner date) to verify your records. When are you free?`;
+            const whatsappMsg = `Hi ${subjectShort}, I dey file GBC appeal o. We need one dinner date make we check your record face to face. When you free?`;
             
             // Open message in a new tab
             const url = `https://wa.me/?text=${encodeURIComponent(whatsappMsg)}`;
@@ -1123,5 +1456,59 @@ document.addEventListener('DOMContentLoaded', () => {
                 window.print();
             });
         }
+    }
+
+    // Setup "Save as Image" — turns the certificate into a shareable PNG
+    function setupDownloadAction() {
+        const btnDownload = document.getElementById('btn-download-action');
+        if (!btnDownload) return;
+
+        btnDownload.addEventListener('click', async () => {
+            const target = document.getElementById('affidavit-print');
+            if (!target || typeof html2canvas === 'undefined') {
+                alert('Image tool never load. Check your internet make you try again.');
+                return;
+            }
+
+            const originalLabel = btnDownload.textContent;
+            btnDownload.setAttribute('disabled', 'true');
+            btnDownload.textContent = '📸 Dey snap...';
+
+            // html2canvas can't render gradient-clipped text — force solid fills for the capture
+            target.classList.add('capture-mode');
+
+            try {
+                const canvas = await html2canvas(target, {
+                    backgroundColor: '#0b0f1e',
+                    scale: 2,
+                    useCORS: true,
+                    logging: false
+                });
+
+                const safeName = (subjectShort || subjectName || 'subject')
+                    .replace(/["']/g, '')
+                    .replace(/[^a-z0-9]+/gi, '-')
+                    .toLowerCase();
+
+                canvas.toBlob((blob) => {
+                    if (!blob) return;
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `single-file-${safeName}.png`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(() => URL.revokeObjectURL(url), 1000);
+                }, 'image/png');
+            } catch (err) {
+                console.error('Image export error:', err);
+                alert('E no fit snap the paper. Abeg try the Print option instead.');
+            } finally {
+                target.classList.remove('capture-mode');
+                btnDownload.removeAttribute('disabled');
+                btnDownload.textContent = originalLabel;
+            }
+        });
     }
 });
