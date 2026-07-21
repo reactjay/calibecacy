@@ -59,17 +59,19 @@ body {
 /* Main Layout Wrapper */
 .app-container {
     width: 100%;
-    max-width: 1100px;
-    height: 800px;
+    max-width: 1240px;
+    min-height: calc(100vh - 40px);
+    height: auto;
+    margin: 20px auto;
     display: flex;
     flex-direction: column;
     z-index: 10;
-    background: rgba(10, 12, 22, 0.6);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    border-radius: 16px;
+    background: rgba(10, 12, 22, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
     box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8),
                 0 0 40px rgba(124, 58, 237, 0.08);
-    backdrop-filter: blur(12px);
+    backdrop-filter: blur(16px);
     overflow: hidden;
 }
 
@@ -466,11 +468,14 @@ body {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    height: 100%;
+    justify-content: flex-start;
+    min-height: 100%;
+    height: auto;
     text-align: center;
-    max-width: 600px;
+    max-width: 680px;
     margin: 0 auto;
+    width: 100%;
+    padding: 10px 0 30px;
 }
 
 .confidential-stamp {
@@ -2430,152 +2435,344 @@ body {
     }
 }
 
-/* Print layout optimizations */
+/* ==========================================================================
+   SWEET NIGERIAN ROMANCE & EXPRESS QUIZ STYLING
+   ========================================================================== */
+
+.sweet-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    background: rgba(255, 77, 141, 0.15);
+    border: 1px solid rgba(255, 77, 141, 0.4);
+    color: #ff75a0;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+}
+
+.border-pink {
+    border-color: rgba(255, 77, 141, 0.4) !important;
+    box-shadow: 0 0 25px rgba(255, 77, 141, 0.12) !important;
+}
+
+/* Mode Selector Tabs */
+.mode-selector-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.mode-tab {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    background: rgba(15, 18, 37, 0.6);
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    border-radius: 14px;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.25s ease;
+    text-align: left;
+}
+
+.mode-tab:hover {
+    border-color: var(--gold-dim);
+    background: rgba(26, 31, 60, 0.8);
+    transform: translateY(-2px);
+}
+
+.mode-tab.active {
+    background: linear-gradient(135deg, rgba(58, 21, 66, 0.85), rgba(212, 175, 55, 0.2));
+    border-color: var(--gold);
+    color: var(--text-main);
+    box-shadow: 0 0 20px rgba(212, 175, 55, 0.25);
+}
+
+.mode-icon {
+    font-size: 1.6rem;
+}
+
+.mode-tab-title {
+    display: block;
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.03em;
+    color: var(--gold);
+}
+
+.mode-tab-sub {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+}
+
+/* Express Quiz Card */
+.express-quiz-card {
+    padding: 26px;
+    margin-bottom: 30px;
+    border-radius: 18px;
+    animation: fadeIn 0.4s ease;
+}
+
+.quiz-card-header h3 {
+    font-size: 1.4rem;
+    color: var(--text-main);
+    margin: 6px 0 8px 0;
+}
+
+.express-input-row {
+    margin: 18px 0;
+}
+
+.express-questions-container {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.express-q-block {
+    background: rgba(10, 13, 27, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 16px;
+}
+
+.q-title {
+    display: block;
+    font-weight: 600;
+    font-size: 0.92rem;
+    color: #ffd166;
+    margin-bottom: 10px;
+}
+
+.q-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.q-opt {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.88rem;
+    color: var(--text-main);
+    transition: all 0.2s ease;
+}
+
+.q-opt:hover {
+    background: rgba(255, 77, 141, 0.1);
+    border-color: rgba(255, 77, 141, 0.3);
+}
+
+.q-opt input[type="radio"] {
+    accent-color: #ff4d8d;
+    transform: scale(1.1);
+}
+
+/* Stamp Style Picker */
+.stamp-picker-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+
+.stamp-picker-label {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+.stamp-choice-btn {
+    padding: 6px 14px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 20px;
+    color: var(--text-main);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.stamp-choice-btn.active {
+    background: var(--gold);
+    color: #070913;
+    border-color: var(--gold);
+    font-weight: 700;
+    box-shadow: 0 0 10px rgba(243, 198, 79, 0.4);
+}
+
+.cert-share-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    flex-wrap: wrap;
+}
+
+.cert-share-label {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+
+.nav-quick-cert {
+    margin-top: 10px;
+    border-top: 1px dashed rgba(255, 77, 141, 0.3);
+    padding-top: 10px;
+}
+
+.nav-quick-cert .nav-num {
+    color: #ff4d8d !important;
+}
+
+/* LANDSCAPE CAPTURE OVERRIDE FOR HTML2CANVAS */
+.affidavit-container.capture-mode-landscape {
+    width: 1200px !important;
+    max-width: 1200px !important;
+    min-height: 840px !important;
+    aspect-ratio: 16 / 9 !important;
+    box-sizing: border-box !important;
+    background: #0b0f1e !important;
+    padding: 44px 60px !important;
+    border: 3px solid #f3c64f !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    transform: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    margin: 0 !important;
+}
+
+.affidavit-container.capture-mode-landscape .cert-columns {
+    display: grid !important;
+    grid-template-columns: 1fr 340px !important;
+    gap: 30px !important;
+    align-items: start !important;
+}
+
+/* Print layout optimizations - GUARANTEED 1 LANDSCAPE PAGE */
 @media print {
     @page {
         size: A4 landscape;
-        margin: 12mm;
+        margin: 0;
     }
 
-    body {
+    html, body {
+        width: 100vw !important;
+        height: 100vh !important;
+        max-height: 100vh !important;
+        overflow: hidden !important;
         background: #070913 !important;
-        color: var(--text-main) !important;
+        color: #ffffff !important;
         padding: 0 !important;
         margin: 0 !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
     }
     
-    /* Hide non-affidavit containers during printing */
+    /* Hide non-affidavit elements during printing */
     #particles-canvas,
     .dossier-header,
     .dossier-nav,
     .dossier-section:not(#sec-verdict),
     .chapter-header,
     .action-panel,
+    .most-wanted-panel,
+    .appeal-modal-overlay,
     .navigation-footer {
         display: none !important;
     }
     
-    .app-container {
+    .app-container,
+    .dossier-window,
+    .dossier-content,
+    #sec-verdict,
+    #sec-verdict .section-scroll {
         border: none !important;
         box-shadow: none !important;
         background: transparent !important;
         backdrop-filter: none !important;
         width: 100% !important;
         max-width: 100% !important;
-        height: auto !important;
-        overflow: visible !important;
-    }
-    
-    .dossier-window,
-    .dossier-content {
-        display: block !important;
-        overflow: visible !important;
-        height: auto !important;
-    }
-    
-    #sec-verdict {
-        position: relative !important;
-        display: block !important;
-        opacity: 1 !important;
-        visibility: visible !important;
-        pointer-events: all !important;
-        transform: none !important;
+        height: 100vh !important;
+        max-height: 100vh !important;
+        overflow: hidden !important;
+        margin: 0 !important;
         padding: 0 !important;
-        height: auto !important;
-    }
-
-    #sec-verdict .section-scroll {
-        overflow: visible !important;
-        height: auto !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
     }
 
     .affidavit-container {
         background: #0f1225 !important;
-        color: var(--text-main) !important;
-        border: 2px solid var(--gold) !important;
-        box-shadow: 0 0 30px rgba(212, 175, 55, 0.1) !important;
-        padding: 40px 56px !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        aspect-ratio: auto !important;
-        min-height: 165mm !important;
+        color: #ffffff !important;
+        border: 2px solid #f3c64f !important;
+        padding: 24px 40px !important;
+        width: 96vw !important;
+        max-width: 96vw !important;
+        height: 94vh !important;
+        max-height: 94vh !important;
         margin: 0 auto !important;
+        box-sizing: border-box !important;
+        display: flex !important;
+        flex-direction: column !important;
+        justify-content: space-between !important;
         page-break-inside: avoid !important;
+        page-break-after: avoid !important;
+        page-break-before: avoid !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
     }
-    
-    .affidavit-seal-watermark {
-        color: rgba(255, 255, 255, 0.02) !important;
-    }
-    
-    .affidavit-agency {
-        color: var(--gold) !important;
-    }
-    
-    .affidavit-doc-title {
-        color: var(--text-muted) !important;
-    }
-    
-    .subject-highlight {
-        color: var(--gold) !important;
-        -webkit-text-fill-color: var(--gold) !important;
-        background: none !important;
-        text-shadow: 0 0 15px var(--gold-glow) !important;
-        border-bottom-color: var(--gold-dim) !important;
+
+    .affidavit-header {
+        margin-bottom: 10px !important;
     }
 
-    .gold-text {
-        color: var(--gold) !important;
+    .affidavit-body {
+        flex: 1 !important;
     }
 
-    .affidavit-crest {
-        color: var(--gold) !important;
-        border-color: var(--gold) !important;
+    .cert-columns {
+        display: grid !important;
+        grid-template-columns: 1fr 300px !important;
+        gap: 20px !important;
     }
 
-    .affidavit-office,
-    .score-caption,
-    .cert-meta-label {
-        color: var(--text-muted) !important;
+    .declaration-text {
+        font-size: 0.95rem !important;
+        line-height: 1.4 !important;
     }
 
-    .score-percent {
-        color: var(--gold) !important;
-        -webkit-text-fill-color: var(--gold) !important;
-        background: none !important;
+    .declaration-conclusion {
+        font-size: 0.85rem !important;
+        margin-top: 6px !important;
     }
 
-    .verdict-tier-badge,
-    .cert-meta-value {
-        color: var(--gold) !important;
-        border-color: var(--gold-dim) !important;
+    .cert-meta-row {
+        margin-top: 12px !important;
+        padding-top: 10px !important;
     }
 
-    .cert-status-verified {
-        color: #16a34a !important;
-    }
-
-    .affidavit-corner {
-        border-color: var(--gold-dim) !important;
-    }
-    
-    .sig-line {
-        color: var(--text-main) !important;
-        border-bottom-color: rgba(255, 255, 255, 0.15) !important;
-    }
-    
-    .signature-text {
-        color: #c084fc !important; /* Purple signature ink */
-    }
-    
-    .applied-stamp path {
-        stroke: var(--seal-red) !important;
-    }
-    
-    .applied-stamp text {
-        fill: var(--seal-red) !important;
+    .affidavit-signatures {
+        margin-top: 12px !important;
+        padding-top: 10px !important;
     }
 }

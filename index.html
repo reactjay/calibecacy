@@ -99,6 +99,10 @@
                         <span class="nav-num">05</span>
                         <span class="nav-name">Final Verdict</span>
                     </li>
+                    <li class="nav-item nav-quick-cert" data-target="verdict" id="nav-item-quick-cert" title="Jump straight to Certificate">
+                        <span class="nav-num">⚡</span>
+                        <span class="nav-name">Quick Cert</span>
+                    </li>
                 </ul>
                 <div class="nav-investigator">
                     <div class="lbl">LEAD INVESTIGATOR:</div>
@@ -111,7 +115,8 @@
                 
                 <!-- COVER PAGE SECTION -->
                 <section class="dossier-section active" id="sec-cover">
-                    <div class="cover-layout">
+                    <div class="section-scroll">
+                        <div class="cover-layout">
                         <div class="confidential-stamp">TOP SECRET</div>
                         <h1 class="main-title">THE SINGLE FILES</h1>
                         <p class="main-subtitle hidden" id="main-subtitle-element">Full gist about the life of <span class="subject-placeholder">Japheth "JayOnChain" Adamu</span></p>
@@ -120,10 +125,103 @@
                             We open this case to settle who dey and who never dey.
                         </div>
 
-                        <!-- Investigator Setup Form -->
-                        <div class="investigator-input-card glass-panel" id="auth-form-card">
-                            <h3 class="panel-title gold-text" id="auth-card-title">Open Am</h3>
-                            <p class="panel-desc" id="auth-card-desc">Drop your details make we build the file and open am.</p>
+                        <!-- Mode Selector Tabs -->
+                        <div class="mode-selector-wrapper">
+                            <button class="mode-tab active" id="tab-mode-express">
+                                <span class="mode-icon">⚡</span>
+                                <div class="mode-tab-text">
+                                    <span class="mode-tab-title">EXPRESS TEST</span>
+                                    <span class="mode-tab-sub">Instant % & Certificate (60s)</span>
+                                </div>
+                            </button>
+                            <button class="mode-tab" id="tab-mode-full">
+                                <span class="mode-icon">🕵️</span>
+                                <div class="mode-tab-text">
+                                    <span class="mode-tab-title">FULL DOSSIER</span>
+                                    <span class="mode-tab-sub">5 Chapters, Tests & Share Link</span>
+                                </div>
+                            </button>
+                        </div>
+
+                        <!-- Mode 1: Express Singleness Quiz Card -->
+                        <div class="express-quiz-card glass-panel border-pink" id="express-quiz-card">
+                            <div class="quiz-card-header">
+                                <span class="sweet-badge">💖 EXPRESS SINGLENESS CALCULATOR</span>
+                                <h3>Wetin Be Your Singleness Percentage?</h3>
+                                <p class="panel-desc">Answer these 5 quick Nigerian love questions to calculate your exact rating & generate your official certificate!</p>
+                            </div>
+
+                            <div class="express-input-row">
+                                <div class="input-group">
+                                    <label for="express-subject-name">Your Full Name (or Crush Name)</label>
+                                    <input type="text" id="express-subject-name" placeholder="e.g. Chidimma 'Sweetheart' Okafor..." maxlength="40" autocomplete="off">
+                                </div>
+                            </div>
+
+                            <div class="express-questions-container" id="express-questions-list">
+                                <!-- Q1 -->
+                                <div class="express-q-block">
+                                    <label class="q-title">1. How you dey handle Valentine's Day?</label>
+                                    <div class="q-options">
+                                        <label class="q-opt"><input type="radio" name="q1" value="25" checked> <span>😴 Dey sleep for house, off data & phone</span></label>
+                                        <label class="q-opt"><input type="radio" name="q1" value="20"> <span>🍿 Dey chop popcorn & laugh people online</span></label>
+                                        <label class="q-opt"><input type="radio" name="q1" value="12"> <span>🎁 I buy chocolate & flowers give myself</span></label>
+                                        <label class="q-opt"><input type="radio" name="q1" value="0"> <span>👩‍❤️‍👨 Out on a romantic dinner date with my bae</span></label>
+                                    </div>
+                                </div>
+
+                                <!-- Q2 -->
+                                <div class="express-q-block">
+                                    <label class="q-title">2. When last person send you 'Good Morning My Love' text?</label>
+                                    <div class="q-options">
+                                        <label class="q-opt"><input type="radio" name="q2" value="25" checked> <span>🦖 Since 1902 / I don forget how e dey sound</span></label>
+                                        <label class="q-opt"><input type="radio" name="q2" value="18"> <span>🏦 Bank customer care count as love text?</span></label>
+                                        <label class="q-opt"><input type="radio" name="q2" value="10"> <span>📅 Last year before breakfast happened</span></label>
+                                        <label class="q-opt"><input type="radio" name="q2" value="0"> <span>💌 This morning when I wake up!</span></label>
+                                    </div>
+                                </div>
+
+                                <!-- Q3 -->
+                                <div class="express-q-block">
+                                    <label class="q-title">3. If someone talk say "You fine well well", wetin be your first thought?</label>
+                                    <div class="q-options">
+                                        <label class="q-opt"><input type="radio" name="q3" value="20" checked> <span>💸 "This one wan borrow money, make I run"</span></label>
+                                        <label class="q-opt"><input type="radio" name="q3" value="16"> <span>🕵️ "Na format & setup, my eye dey open"</span></label>
+                                        <label class="q-opt"><input type="radio" name="q3" value="10"> <span>🙈 Blush small, but remain single & unbothered</span></label>
+                                        <label class="q-opt"><input type="radio" name="q3" value="0"> <span>🥰 "Aww, thank you sweetie!"</span></label>
+                                    </div>
+                                </div>
+
+                                <!-- Q4 -->
+                                <div class="express-q-block">
+                                    <label class="q-title">4. How your 'God When' Index be for social media?</label>
+                                    <div class="q-options">
+                                        <label class="q-opt"><input type="radio" name="q4" value="20" checked> <span>💔 Maximum Overload! Keyboard auto-corrects to 'God When'</span></label>
+                                        <label class="q-opt"><input type="radio" name="q4" value="15"> <span>😭 I dey comment am under every wedding video</span></label>
+                                        <label class="q-opt"><input type="radio" name="q4" value="8"> <span>😐 Once in a while when I see sweet relationship</span></label>
+                                        <label class="q-opt"><input type="radio" name="q4" value="0"> <span>✨ Never typed am — na me dem dey tell 'God When'</span></label>
+                                    </div>
+                                </div>
+
+                                <!-- Q5 -->
+                                <div class="express-q-block">
+                                    <label class="q-title">5. What is your Love Dodging & Defense Strategy?</label>
+                                    <div class="q-options">
+                                        <label class="q-opt"><input type="radio" name="q5" value="20" checked> <span>👻 Ghosting people after 2 days of chatting</span></label>
+                                        <label class="q-opt"><input type="radio" name="q5" value="15"> <span>⏳ Replying WhatsApp messages after 3 business days</span></label>
+                                        <label class="q-opt"><input type="radio" name="q5" value="8"> <span>🗣️ Talking about my ex non-stop so dem go run</span></label>
+                                        <label class="q-opt"><input type="radio" name="q5" value="0"> <span>💘 Zero defense! My heart is 100% open for romance</span></label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button id="btn-calculate-express" class="btn btn-accent glow-btn full-width btn-large">⚡ CALCULATE SINGLENESS % & SHOW CERTIFICATE</button>
+                        </div>
+
+                        <!-- Investigator Setup Form (Full Dossier Mode) -->
+                        <div class="investigator-input-card glass-panel hidden" id="auth-form-card">
+                            <h3 class="panel-title gold-text" id="auth-card-title">Open Full File</h3>
+                            <p class="panel-desc" id="auth-card-desc">Drop your details make we build the 5-chapter dossier and open am.</p>
 
                             <div class="config-grid">
                                 <div class="input-group" id="group-investigator">
@@ -633,10 +731,10 @@
                                 <div class="cert-columns">
                                     <div class="cert-col cert-col-text">
                                         <p class="declaration-text" id="affidavit-declaration-text">
-                                            having been thoroughly investigated across records from <strong class="gold-text"><span class="primary-school-placeholder">Hekan Women School</span></strong>, secondary school, and <span class="higher-school-placeholder">Kaduna Polytechnic</span>, is hereby confirmed by the Global Bureau of Celibacy to be of <strong class="gold-text">verified single status.</strong>
+                                            Having been thoroughly investigated across all official records right from <strong class="gold-text">childbirth till now</strong>, <span class="subject-placeholder">JAPHETH "JAYONCHAIN" ADAMU</span> is hereby confirmed by the Global Bureau of Celibacy to be of <strong class="gold-text">verified single status.</strong>
                                         </p>
 
-                                        <p class="declaration-conclusion">This certified subject don dey single from day one till now. No break, no ex, no hidden bae anywhere.</p>
+                                        <p class="declaration-conclusion" id="declaration-conclusion-text">This certified subject has maintained 100% verified singlehood continuously from day one. No break, no ex, no hidden bae anywhere.</p>
                                     </div>
 
                                     <div class="cert-col cert-col-score">
@@ -690,15 +788,36 @@
 
                         <!-- Action panel to stamp the document -->
                         <div class="action-panel glass-panel">
-                            <h3>How To Confirm</h3>
-                            <p>To close this file, you the Lead Investigator go put the official stamp for the paper on top.</p>
-                            <div class="final-actions-row">
-                                <button id="btn-stamp-action" class="btn btn-accent btn-large glow-btn" disabled>PUT THE STAMP</button>
-                                <button id="btn-appeal-action" class="btn btn-secondary btn-large" disabled>I NO GREE, I WAN APPEAL</button>
-                                <button id="btn-download-action" class="btn btn-secondary btn-large" disabled>📸 SAVE AS IMAGE</button>
-                                <button id="btn-print-action" class="btn btn-secondary btn-large" disabled>PRINT CERTIFICATE</button>
+                            <h3>Stamp & Save Your Official Certificate</h3>
+                            <p>Select your official stamp style and hit the button to seal your certificate!</p>
+                            
+                            <!-- Stamp Style Picker -->
+                            <div class="stamp-picker-row">
+                                <span class="stamp-picker-label">Stamp Style:</span>
+                                <button class="stamp-choice-btn active" data-stamp-style="classic">🔴 Certified Single</button>
+                                <button class="stamp-choice-btn" data-stamp-style="cupid">💖 Cupid Proof</button>
+                                <button class="stamp-choice-btn" data-stamp-style="gold">👑 Chief Single</button>
                             </div>
-                            <div class="stamp-tip">Abeg make sure say you don put your name for front page first!</div>
+
+                            <div class="final-actions-row">
+                                <button id="btn-stamp-action" class="btn btn-accent btn-large glow-btn">SEAL & STAMP PAPER</button>
+                                <button id="btn-download-action" class="btn btn-secondary btn-large">📸 SAVE AS LANDSCAPE IMAGE</button>
+                                <button id="btn-print-action" class="btn btn-secondary btn-large">🖨️ PRINT CERTIFICATE (1 PAGE PDF)</button>
+                                <button id="btn-appeal-action" class="btn btn-secondary btn-large">💔 APPEAL / DATE CHALLENGE</button>
+                            </div>
+                            
+                            <!-- WhatsApp Status Share row -->
+                            <div class="cert-share-row">
+                                <span class="cert-share-label">Flex your singlehood percentage:</span>
+                                <button id="btn-share-cert-whatsapp" class="btn-social btn-social-whatsapp">
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.71.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                                    Share % on WhatsApp Status
+                                </button>
+                                <button id="btn-share-cert-twitter" class="btn-social btn-social-twitter">
+                                    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+                                    Post on X / Twitter
+                                </button>
+                            </div>
                         </div>
 
                         <!-- GBC Most Wanted Leaderboard (per-browser records) -->

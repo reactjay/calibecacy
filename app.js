@@ -613,19 +613,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function updateAffidavitText() {
         const textEl = document.getElementById('affidavit-declaration-text');
         if (!textEl) return;
-
-        let text = 'After we check ';
-        if (primarySchool && higherSchool) {
-            text += `all primary school data from <strong class="gold-text">${primarySchool}</strong>, secondary school record, and <strong class="gold-text">${higherSchool}</strong> file`;
-        } else if (primarySchool) {
-            text += `all primary school data from <strong class="gold-text">${primarySchool}</strong> and secondary school record`;
-        } else if (higherSchool) {
-            text += `all secondary school record and <strong class="gold-text">${higherSchool}</strong> file`;
-        } else {
-            text += `all secondary school record`;
-        }
-        text += ', the Bureau confirm say:';
-        textEl.innerHTML = text;
+        textEl.innerHTML = `Having been thoroughly investigated across all official records right from <strong class="gold-text">childbirth till now</strong>, <span class="subject-placeholder">${subjectName}</span> is hereby confirmed by the Global Bureau of Celibacy to be of <strong class="gold-text">verified single status.</strong>`;
     }
 
     // Global JSONP callback for is.gd link shortener
@@ -1105,6 +1093,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const btnStamp = document.getElementById('btn-stamp-action');
         const stampTargetZone = document.getElementById('stamp-target-zone');
         const caseStatusEl = document.querySelector('.case-meta .meta-value');
+        const btnDownload = document.getElementById('btn-download-action');
+        const btnPrint = document.getElementById('btn-print-action');
 
         btnStamp.addEventListener('click', () => {
             if (!isAuthorized || hasStamped) return;
@@ -1113,6 +1103,10 @@ document.addEventListener('DOMContentLoaded', () => {
             btnStamp.setAttribute('disabled', 'true');
             btnStamp.textContent = 'DOCUMENT DON STAMP';
             
+            // Enable download & print
+            if (btnDownload) btnDownload.removeAttribute('disabled');
+            if (btnPrint) btnPrint.removeAttribute('disabled');
+
             // Update Case status
             caseStatusEl.textContent = 'CONFIRM SINGLE';
             caseStatusEl.className = 'meta-value status-resolved';
@@ -1124,30 +1118,46 @@ document.addEventListener('DOMContentLoaded', () => {
                 certStatusEl.classList.add('cert-status-verified');
             }
 
+            // Determine stamp styling
+            let stampColor = 'var(--seal-red)';
+            let stampTextTop = 'GLOBAL BUREAU OF CELIBACY';
+            let stampTextCenter1 = 'VERIFIED';
+            let stampTextCenter2 = 'SINGLE';
+
+            if (currentStampStyle === 'cupid') {
+                stampColor = '#ff4d8d';
+                stampTextTop = 'CUPID PROOF DIVISION';
+                stampTextCenter1 = 'CUPID';
+                stampTextCenter2 = 'PROOF';
+            } else if (currentStampStyle === 'gold') {
+                stampColor = '#f3c64f';
+                stampTextTop = 'ROYAL SINGLEHOOD COUNCIL';
+                stampTextCenter1 = 'CHIEF';
+                stampTextCenter2 = 'SINGLE';
+            }
+
             // Create stamp SVG overlay
             const stampContainer = document.createElement('div');
             stampContainer.className = 'applied-stamp';
             stampContainer.innerHTML = `
                 <svg viewBox="0 0 100 100" class="stamp-svg">
-                    <!-- Stamp circular outline -->
-                    <circle cx="50" cy="50" r="42" fill="none" stroke="var(--seal-red)" stroke-width="3" stroke-dasharray="1 1"/>
-                    <circle cx="50" cy="50" r="38" fill="none" stroke="var(--seal-red)" stroke-width="2"/>
+                    <circle cx="50" cy="50" r="42" fill="none" stroke="${stampColor}" stroke-width="3" stroke-dasharray="1 1"/>
+                    <circle cx="50" cy="50" r="38" fill="none" stroke="${stampColor}" stroke-width="2"/>
                     
-                    <!-- Text path details -->
                     <path id="stampPath" d="M 18,50 A 32,32 0 1,1 82,50" fill="none" stroke="none" />
-                    <text font-family="var(--font-mono)" font-size="7.5" fill="var(--seal-red)" font-weight="900" letter-spacing="1">
+                    <text font-family="var(--font-mono)" font-size="7" fill="${stampColor}" font-weight="900" letter-spacing="1">
                         <textPath href="#stampPath" startOffset="50%" text-anchor="middle">
-                            GLOBAL BUREAU OF CELIBACY
+                            ${stampTextTop}
                         </textPath>
                     </text>
                     
-                    <!-- Center stamp text -->
-                    <text x="50" y="48" font-family="var(--font-sans)" font-size="10" font-weight="900" fill="var(--seal-red)" text-anchor="middle" letter-spacing="0.5">VERIFIED</text>
-                    <text x="50" y="60" font-family="var(--font-sans)" font-size="10" font-weight="900" fill="var(--seal-red)" text-anchor="middle" letter-spacing="0.5">SINGLE</text>
-                    <text x="50" y="70" font-family="var(--font-mono)" font-size="5" fill="var(--seal-red)" text-anchor="middle">CASE SECURE</text>
+                    <text x="50" y="48" font-family="var(--font-sans)" font-size="10" font-weight="900" fill="${stampColor}" text-anchor="middle" letter-spacing="0.5">${stampTextCenter1}</text>
+                    <text x="50" y="60" font-family="var(--font-sans)" font-size="10" font-weight="900" fill="${stampColor}" text-anchor="middle" letter-spacing="0.5">${stampTextCenter2}</text>
+                    <text x="50" y="70" font-family="var(--font-mono)" font-size="5" fill="${stampColor}" text-anchor="middle">CASE SECURE</text>
                 </svg>
             `;
             
+            stampTargetZone.innerHTML = '';
             stampTargetZone.appendChild(stampContainer);
 
             // Play satisfying stamp impact sound, then a triumphant flourish
@@ -1164,12 +1174,13 @@ document.addEventListener('DOMContentLoaded', () => {
             if (navigator.vibrate) navigator.vibrate([40, 30, 60]);
 
             // Record this closed case in the local Most Wanted board
-            const score = computeSinglenessScore(subjectName);
-            const tier = getVerdictTier(score);
+            const scorePercentEl = document.getElementById('score-percent');
+            const parsedScore = scorePercentEl ? parseInt(scorePercentEl.textContent, 10) : computeSinglenessScore(subjectName);
+            const tier = getVerdictTier(parsedScore);
             saveToMostWanted({
                 name: subjectName,
                 short: subjectShort,
-                score: score,
+                score: parsedScore,
                 tier: tier.label,
                 date: Date.now()
             });
@@ -1458,7 +1469,163 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    // Setup "Save as Image" — turns the certificate into a shareable PNG
+    // Mode Switcher Tabs
+    let currentStampStyle = 'classic'; // 'classic', 'cupid', 'gold'
+
+    function setupModeTabs() {
+        const tabExpress = document.getElementById('tab-mode-express');
+        const tabFull = document.getElementById('tab-mode-full');
+        const cardExpress = document.getElementById('express-quiz-card');
+        const cardFull = document.getElementById('auth-form-card');
+
+        if (tabExpress && tabFull) {
+            tabExpress.addEventListener('click', () => {
+                tabExpress.classList.add('active');
+                tabFull.classList.remove('active');
+                if (cardExpress) cardExpress.classList.remove('hidden');
+                if (cardFull) cardFull.classList.add('hidden');
+                audioPack.playClick();
+            });
+
+            tabFull.addEventListener('click', () => {
+                tabFull.classList.add('active');
+                tabExpress.classList.remove('active');
+                if (cardFull) cardFull.classList.remove('hidden');
+                if (cardExpress) cardExpress.classList.add('hidden');
+                audioPack.playClick();
+            });
+        }
+
+        // Quick Cert Nav Item
+        const navQuickCert = document.getElementById('nav-item-quick-cert');
+        if (navQuickCert) {
+            navQuickCert.addEventListener('click', () => {
+                isAuthorized = true;
+                navItems.forEach(i => i.classList.remove('disabled'));
+                switchSection('verdict');
+                renderScoreMeter(true);
+            });
+        }
+    }
+
+    // Express Quiz Calculator Logic
+    function setupExpressCalculator() {
+        const btnCalculate = document.getElementById('btn-calculate-express');
+        const inputName = document.getElementById('express-subject-name');
+
+        if (!btnCalculate) return;
+
+        btnCalculate.addEventListener('click', () => {
+            let nameVal = (inputName ? inputName.value.trim() : '') || 'Certified Single Subject';
+            subjectName = nameVal;
+            subjectShort = nameVal.split(' ')[0];
+            investigatorName = 'Express Verifier';
+
+            // Calculate score based on answers
+            let qSum = 0;
+            const checkedRadios = document.querySelectorAll('#express-questions-list input[type="radio"]:checked');
+            checkedRadios.forEach(radio => {
+                qSum += parseInt(radio.value, 10) || 0;
+            });
+
+            // Base score ranges between 72% and 99%
+            const calculatedScore = Math.min(99, Math.max(72, 35 + qSum));
+
+            // Set state authorized
+            isAuthorized = true;
+            navItems.forEach(i => i.classList.remove('disabled'));
+
+            // Mirror onto certificate
+            const certNumEl = document.getElementById('cert-number');
+            if (certNumEl) certNumEl.textContent = currentCaseId;
+
+            const certDateEl = document.getElementById('cert-date');
+            if (certDateEl) {
+                certDateEl.textContent = new Date().toLocaleDateString('en-GB', {
+                    day: 'numeric', month: 'short', year: 'numeric'
+                });
+            }
+
+            // Update placeholders & text
+            updatePlaceholders();
+            updateAffidavitText();
+
+            // Play fanfare audio
+            audioPack.playFanfare();
+
+            // Switch directly to verdict
+            switchSection('verdict');
+
+            // Animate Score Meter
+            const scorePercentEl = document.getElementById('score-percent');
+            const scoreFillEl = document.getElementById('score-bar-fill');
+            const verdictTierEl = document.getElementById('verdict-tier-badge');
+
+            const tier = getVerdictTier(calculatedScore);
+            if (verdictTierEl) verdictTierEl.textContent = `${tier.label} · Verified`;
+
+            if (scorePercentEl && scoreFillEl) {
+                scorePercentEl.textContent = `${calculatedScore}%`;
+                scoreFillEl.style.width = `${calculatedScore}%`;
+            }
+
+            // Enable actions
+            const btnStamp = document.getElementById('btn-stamp-action');
+            if (btnStamp) btnStamp.removeAttribute('disabled');
+
+            // Launch confetti celebration
+            launchConfetti();
+        });
+    }
+
+    // Stamp Style Choice Picker
+    function setupStampPicker() {
+        const stampBtns = document.querySelectorAll('.stamp-choice-btn');
+        stampBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                stampBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentStampStyle = btn.getAttribute('data-stamp-style') || 'classic';
+                audioPack.playClick();
+            });
+        });
+    }
+
+    // Cert Direct Sharing Logic
+    function setupCertSharing() {
+        const btnWa = document.getElementById('btn-share-cert-whatsapp');
+        const btnTw = document.getElementById('btn-share-cert-twitter');
+
+        const shareUrl = window.location.href;
+
+        if (btnWa) {
+            btnWa.addEventListener('click', () => {
+                const scoreText = document.getElementById('score-percent') ? document.getElementById('score-percent').textContent : '95%';
+                const msg = `💔 I don calculate my Official Singleness Score for Global Bureau of Celibacy!\n\nSubject: ${subjectName}\nSingleness Rating: ${scoreText}\nStatus: VERIFIED SINGLE & UNBOTHERED 🇳🇬\n\nCheck your own singleness percentage now:\n${shareUrl}`;
+                window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`, '_blank');
+            });
+        }
+
+        if (btnTw) {
+            btnTw.addEventListener('click', () => {
+                const scoreText = document.getElementById('score-percent') ? document.getElementById('score-percent').textContent : '95%';
+                const msg = `💔 Official GBC Celibacy Verdict: ${subjectName} is certified ${scoreText} single! Check your singleness score here: ${shareUrl}`;
+                window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(msg)}`, '_blank');
+            });
+        }
+    }
+
+    // Setup Print Certificate Button Action
+    function setupPrintAction() {
+        const btnPrint = document.getElementById('btn-print-action');
+        if (btnPrint) {
+            btnPrint.addEventListener('click', () => {
+                window.print();
+            });
+        }
+    }
+
+    // Setup "Save as Image" — turns the certificate into a shareable landscape PNG
     function setupDownloadAction() {
         const btnDownload = document.getElementById('btn-download-action');
         if (!btnDownload) return;
@@ -1472,10 +1639,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const originalLabel = btnDownload.textContent;
             btnDownload.setAttribute('disabled', 'true');
-            btnDownload.textContent = '📸 Dey snap...';
+            btnDownload.textContent = '📸 Dey snap landscape...';
 
-            // html2canvas can't render gradient-clipped text — force solid fills for the capture
+            // Apply landscape capture styles
             target.classList.add('capture-mode');
+            target.classList.add('capture-mode-landscape');
 
             try {
                 const canvas = await html2canvas(target, {
@@ -1495,7 +1663,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     const url = URL.createObjectURL(blob);
                     const a = document.createElement('a');
                     a.href = url;
-                    a.download = `single-file-${safeName}.png`;
+                    a.download = `single-file-${safeName}-landscape.png`;
                     document.body.appendChild(a);
                     a.click();
                     a.remove();
@@ -1506,9 +1674,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 alert('E no fit snap the paper. Abeg try the Print option instead.');
             } finally {
                 target.classList.remove('capture-mode');
+                target.classList.remove('capture-mode-landscape');
                 btnDownload.removeAttribute('disabled');
                 btnDownload.textContent = originalLabel;
             }
         });
     }
+
+    // Initialize New Mode & Sharing Modules
+    setupModeTabs();
+    setupExpressCalculator();
+    setupStampPicker();
+    setupCertSharing();
 });
