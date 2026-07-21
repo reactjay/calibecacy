@@ -1549,6 +1549,9 @@ document.addEventListener('DOMContentLoaded', () => {
             // Update placeholders & text
             updatePlaceholders();
             updateAffidavitText();
+            
+            const sigDisplay = document.getElementById('investigator-signature-display');
+            if (sigDisplay) sigDisplay.textContent = investigatorName;
 
             // Play fanfare audio
             audioPack.playFanfare();

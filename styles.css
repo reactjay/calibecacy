@@ -2645,8 +2645,8 @@ body {
 .affidavit-container.capture-mode-landscape {
     width: 1200px !important;
     max-width: 1200px !important;
-    height: 750px !important;
-    min-height: 750px !important;
+    height: 820px !important;
+    min-height: 820px !important;
     box-sizing: border-box !important;
     background: radial-gradient(circle at 50% 20%, #161b33, #0b0f1e 80%) !important;
     padding: 42px 60px !important;
@@ -2807,6 +2807,12 @@ body {
     font-size: 17px !important;
     font-weight: 800 !important;
     color: #ffffff !important;
+}
+
+.affidavit-container.capture-mode-landscape .signature-text {
+    font-size: 18px !important;
+    font-weight: 800 !important;
+    color: #f3c64f !important;
 }
 
 /* Print layout optimizations - GUARANTEED 1 LANDSCAPE PAGE */
