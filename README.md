@@ -18,22 +18,19 @@
 
 ## Wetin be this? (What is this?)
 
-**The Single Files** is a tongue-in-cheek "case file" that investigates whether someone is *chronically single*. The Global Bureau of Celibacy (a fictional agency) opens a dossier, reviews the subject's life across five chapters, runs them through tests, and issues an official verdict.
+**The Single Files** is a playful "how single are you?" test from the *Global Bureau of Celibacy* (a fictional agency), written in Nigerian Pidgin. Answer 5 quick questions and the Bureau gives you a singleness %, a title, badges and an official certificate sized for WhatsApp Status, IG and TikTok.
 
-The twist: you fill in a **name and schools**, and it generates a **personalized shareable link**. Send it to your crush, your padi, or your ever-single friend — they open their own custom dossier. That is the fun.
-
-The whole thing is written in **Nigerian Pidgin**, which is a big part of the charm.
+You can test yourself, or **expose a friend**: answer for them and send them the certificate. Every share carries a **dare link**, so the person who opens it lands on a banner like *"Ada don expose you — appeal the verdict"* and takes the test themselves. That is the loop.
 
 ## Features
 
-- 📂 **Personalized dossiers** — enter a name + schools, get a custom shareable link
-- 🔍 **Five investigation chapters** — from "How E Take Start" (childhood) to the "Final Verdict"
-- 🤖 **The Dodging Machine** — an interactive terminal that simulates how the subject dodges love
-- 🧪 **The Test Room** — flirt-scenario simulator with branching outcomes
-- 📟 **Lie-detector (polygraph)** — scan for secret exes and hidden crushes
-- 🖋️ **Official stamp & seal** — certify the case as an investigator
-- 📱 **Fully responsive** + printable certificate
-- 🔗 **Auto-shortened share links** and one-tap social sharing
+- ⚡ **30-second quiz**: one question per screen, tap to answer (keys 1–4 on desktop)
+- 🙋🏾 **Works for everybody**: titles adapt for guys, babes, or neither (e.g. *Odogwu of Singlehood* / *Queen of Unbothered* / *Untouchable Legend*)
+- 🪪 **Modern certificate drawn on canvas** in 4 styles (Acid by default, plus Holo, Luxe, Bubblegum) and 2 sizes (Post 4:5 by default, Story 9:16)
+- 🚀 **One-tap image sharing** via the phone's share sheet (the image goes straight to Status/IG/TikTok), with download + caption copy on desktop
+- 🔗 **Dare links** (`?d=…`) that show the sender's score and challenge the person who opens it
+- 🏆 **Squad leaderboard** of everyone tested on the device
+- 🕵️ **Classic 5-chapter dossier** still lives at [`/classic/`](classic/); old `?c=` / `?subject=` links forward there automatically
 
 ## Run it locally
 
@@ -70,12 +67,14 @@ Open `index.html` and replace the two placeholder URLs in the `<head>` with your
 ## Project structure
 
 ```
-├── index.html      # The full dossier markup
-├── styles.css      # Design system (gold / purple / seal-red on dark)
-├── app.js          # All interactivity, sharing, and dynamic text
-├── favicon.svg     # The GBC seal
-├── og-image.png    # 1200×630 social preview card
-└── og-card.html    # Source used to render og-image.png
+├── index.html        # Quiz flow: home → setup → quiz → reveal → result
+├── styles.css        # UI (pink / violet / cyan on dark, glass cards)
+├── app.js            # Questions, scoring, titles, roasts, sharing, dare links
+├── certificate.js    # Canvas certificate renderer + the 4 themes
+├── classic/          # The original 5-chapter dossier
+├── favicon.svg
+├── og-image.png      # 1200×630 social preview card
+└── og-card.html      # Source used to render og-image.png
 ```
 
 ## Contributing
