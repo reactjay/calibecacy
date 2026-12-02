@@ -129,6 +129,7 @@
         by: '',
         gender: 'n',
         answers: [],
+        order: [],
         qIndex: 0,
         result: null,
         theme: 'acid',
@@ -225,6 +226,7 @@
         state.name = name;
         state.by = cleanName($('#input-yourname').value).slice(0, 24);
         state.answers = [];
+        state.order = [];
         state.qIndex = 0;
         renderQuestion();
         show('quiz');
@@ -248,7 +250,17 @@
 
         const wrap = $('#q-options');
         wrap.innerHTML = '';
-        q.o.forEach((opt, i) => {
+        // Shuffle the display order per quiz, so "most single" isn't always option 1.
+        if (!state.order[state.qIndex]) {
+            const idx = q.o.map((_, i) => i);
+            for (let k = idx.length - 1; k > 0; k--) {
+                const j = Math.floor(Math.random() * (k + 1));
+                [idx[k], idx[j]] = [idx[j], idx[k]];
+            }
+            state.order[state.qIndex] = idx;
+        }
+        state.order[state.qIndex].forEach(i => {
+            const opt = q.o[i];
             const b = document.createElement('button');
             b.type = 'button';
             b.className = 'q-opt';
@@ -291,9 +303,14 @@
             if (opt.b) badges.push({ b: opt.b, p: opt.p });
         });
         const seed = hash(state.name.toLowerCase());
-        const jitter = (seed % 7) - 3; // -3..+3, stable per name
+        // Answers give up to 88%; the last 0-11 points come from a "Bureau
+        // luck" roll seeded by name + answers. So all-top answers land
+        // anywhere from 88 to 99, and 99 is rare (about 1 in 12). Same name
+        // + same answers always gives the same score.
         const maxRaw = QUESTIONS.reduce((a, q) => a + Math.max(...q.o.map(o => o.p)), 0);
-        const score = Math.max(3, Math.min(99, Math.round((raw / maxRaw) * 95 + 4 + jitter)));
+        const ratio = raw / maxRaw;
+        const luck = hash(`${state.name.toLowerCase()}|${state.answers.join('')}`) % 12; // 0..11
+        const score = Math.max(3, Math.min(99, Math.round(ratio * 84 + 4 + luck)));
 
         const tier = TIERS.find(t => score >= t.min);
         const title = tier[state.gender] || tier.n;
